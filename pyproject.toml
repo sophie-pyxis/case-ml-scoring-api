@@ -1,32 +1,97 @@
+# How the package is built.
 [build-system]
-requires = ["setuptools>=77"]
+# The build tool and the format for wheels.
+requires = ["setuptools>=80", "wheel"]
+# The function that pip calls.
 build-backend = "setuptools.build_meta"
 
+# What the package is.
 [project]
+# Name for pip.
 name = "scoring-api"
-version = "1.0.0"
-description = "A credit-risk model served from AWS Lambda, with no model server and no pickle."
+# Version 2 changes the contract: UUID keys, client login, two decimals.
+version = "2.0.0"
+# One line for package lists.
+description = "A small credit-risk model behind an API that is safe to retry. Runs on a laptop."
+# Shown on the package page.
 readme = "README.md"
-requires-python = ">=3.11"
+# 3.12 brought the short `type` statement that the code uses.
+requires-python = ">=3.12"
+# The licence of the code.
 license = "MIT"
+# Author of the study.
 authors = [{ name = "Sophie Pyxis" }]
-dependencies = ["boto3>=1.35"]
+# The rules need only the standard library.
+dependencies = []
 
+# Extra packages by use, so the cloud version does not carry a web server.
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.8", "moto[dynamodb]>=5", "scikit-learn>=1.5", "numpy>=2"]
+# FastAPI receives requests, uvicorn runs it.
+local = ["fastapi>=0.120", "uvicorn>=0.35"]
+# boto3 talks to DynamoDB and KMS.
+aws = ["boto3>=1.40"]
+# Tools for training, tests and checks.
+dev = [
+    # Training and measures.
+    "scikit-learn>=1.7", "numpy>=2.3",
+    # Tests, made-up inputs and the HTTP client of the tests.
+    "pytest>=8.4", "hypothesis>=6.140", "httpx2>=2",
+    # The AWS emulator, with its server mode.
+    "moto[dynamodb,kms,server]>=5.1",
+    # Style and types.
+    "ruff>=0.14", "mypy>=1.18",
+    # The build tool, so an install needs no second download.
+    "setuptools>=80", "wheel",
+]
 
+# Where the code is.
 [tool.setuptools.packages.find]
+# The src folder keeps tests from importing uninstalled code by accident.
 where = ["src"]
 
+# Files that are not Python but belong to the package.
 [tool.setuptools.package-data]
-scoring_api = ["*.json"]
+# Without this line an installed package has no model and no console.
+scoring_api = ["*.json", "web/*"]
 
+# Settings of the test runner.
 [tool.pytest.ini_options]
+# Search only here.
 testpaths = ["tests"]
+# Tests import the training code and the documentation tools.
+pythonpath = ["training", "tools"]
+# A warning today is a broken test after the next upgrade.
+filterwarnings = ["error", "ignore::DeprecationWarning:moto.*", "ignore::DeprecationWarning:botocore.*"]
 
+# Settings of the linter and the formatter.
 [tool.ruff]
-line-length = 100
-src = ["src", "tests"]
+# Wide enough for a comment and a call on one line.
+line-length = 120
+# Folders with our own modules, for the order of imports.
+src = ["src", "tests", "tools", "training"]
 
+# Groups of rules.
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+# Errors, imports, modern syntax, common bugs, simpler code.
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RET"]
+
+# Exceptions to the rules.
+[tool.ruff.lint.per-file-ignores]
+# These lines hold HTML, where a break inside a tag is harder to read than a long line.
+"tools/page.py" = ["E501"]
+
+# Settings of the type checker.
+[tool.mypy]
+# Every function needs types.
+strict = true
+# Everything that runs, tests included.
+files = ["src", "training", "tools", "tests", "tasks.py"]
+# Where imports are found; a list works on every system.
+mypy_path = ["src", "training", "tools"]
+
+# Libraries that ship without types.
+[[tool.mypy.overrides]]
+# Their values count as Any.
+module = ["boto3.*", "botocore.*", "moto.*", "sklearn.*"]
+# Without this line each import would be an error.
+ignore_missing_imports = true
