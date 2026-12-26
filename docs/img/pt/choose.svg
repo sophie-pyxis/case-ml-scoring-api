@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" role="img" aria-labelledby="choose-t choose-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="choose-t">JSON basta enquanto o modelo for uma soma ponderada</title>
+<desc id="choose-d">Soma ponderada: JSON. Árvores ou redes: ONNX. Tráfego pesado ou placas gráficas: servidor de modelo.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="434" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">JSON basta enquanto o modelo for uma soma ponderada</text>
+<g transform="translate(0 54)">
+<path d="M330 55L480 55" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(480 55) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.14s" begin="-0.00s" repeatCount="indefinite" path="M330 55L480 55"/></circle>
+<path d="M185 90L185 140" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(185 140) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M185 90L185 140"/></circle>
+<path d="M330 175L480 175" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(480 175) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.14s" begin="-0.80s" repeatCount="indefinite" path="M330 175L480 175"/></circle>
+<path d="M185 210L185 254" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(185 254) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M185 210L185 254"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="40" y="20" width="290" height="70" rx="12" fill="#14181b"/>
+<rect x="40" y="20" width="290" height="70" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="46" y="30" width="4" height="50" rx="2" fill="#fb923c"/>
+</g>
+<text x="60" y="41.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">O modelo é uma soma</text>
+<text x="60" y="60.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">ponderada?</text>
+<text x="60" y="79.5" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">por exemplo, regressão logística</text>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="40" y="140" width="290" height="70" rx="12" fill="#14181b"/>
+<rect x="40" y="140" width="290" height="70" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="46" y="150" width="4" height="50" rx="2" fill="#fb923c"/>
+</g>
+<text x="60" y="171" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Ele cabe na função?</text>
+<text x="60" y="190" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">tamanho, memória e tempo</text>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="480" y="20" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="480" y="20" width="250" height="70" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="486" y="30" width="4" height="50" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="500" y="51" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">JSON e Python puro</text>
+<text x="500" y="70" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">legível em uma revisão</text>
+<path transform="translate(699 30) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="480" y="140" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="480" y="140" width="250" height="70" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="486" y="150" width="4" height="50" rx="2" fill="#38bdf8"/>
+</g>
+<text x="500" y="171" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Arquivo ONNX e runtime</text>
+<text x="500" y="190" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">mais uma lib para atualizar</text>
+<path transform="translate(699 150) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="60" y="254" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="60" y="254" width="250" height="70" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="66" y="264" width="4" height="50" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="80" y="285" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Servidor de modelo</text>
+<text x="80" y="304" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">sempre ligado, sempre custa</text>
+<path transform="translate(279 264) scale(.85)" d="M7 19a4 4 0 0 1-1-8 6 6 0 0 1 12-1 4.500 4.500 0 0 1 0 9z" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="388.145" y="30" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="405" y="44.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="192" y="105" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="209.115" y="119.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="388.145" y="150" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="405" y="164.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="192" y="222" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="209.115" y="236.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+</g>
+<line x1="20" y1="398" x2="740" y2="398" stroke="#2a3036"/>
+<text x="20" y="418" font-size="13" fill="#b9c3ca">Decisão. Responda às perguntas de cima para baixo. A caixa verde é a escolha deste repositório.</text>
+</svg>

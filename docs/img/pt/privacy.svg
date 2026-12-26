@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 562" width="760" role="img" aria-labelledby="privacy-t privacy-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="privacy-t">Os quatro dados de entrada nunca chegam ao banco</title>
+<desc id="privacy-d">As entradas alimentam o modelo e uma assinatura. O banco guarda o escore arredondado, os nomes dos motivos e a assinatura.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="562" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Os quatro dados de entrada nunca chegam ao banco</text>
+<g transform="translate(0 54)">
+<path d="M315 72L315 104L190 104L190 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.70s" begin="-0.00s" repeatCount="indefinite" path="M315 72L315 104L190 104L190 136"/></circle>
+<path d="M445 72L445 104L570 104L570 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.70s" begin="-0.40s" repeatCount="indefinite" path="M445 72L445 104L570 104L570 136"/></circle>
+<path d="M190 212L190 270" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 270) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M190 212L190 270"/></circle>
+<path d="M190 336L190 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M190 336L190 366"/></circle>
+<path d="M320 303L505 303L505 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(505 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.54s" begin="-1.60s" repeatCount="indefinite" path="M320 303L505 303L505 366"/></circle>
+<path d="M596 212L596 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(596 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.20s" begin="-2.00s" repeatCount="indefinite" path="M596 212L596 366"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="250" y="6" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="250" y="6" width="260" height="66" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="256" y="16" width="4" height="46" rx="2" fill="#f472b6"/>
+</g>
+<text x="270" y="35" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Entradas na memória</text>
+<text x="270" y="54" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">renda, dívida, histórico, atrasos</text>
+<path transform="translate(479 16) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="60" y="136" width="260" height="76" rx="12" fill="#14181b"/>
+<rect x="60" y="136" width="260" height="76" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect x="66" y="146" width="4" height="56" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="80" y="170" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Modelo</text>
+<text x="80" y="189" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">regressão logística em JSON</text>
+<path transform="translate(289 146) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="440" y="136" width="260" height="76" rx="12" fill="#14181b"/>
+<rect x="440" y="136" width="260" height="76" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="446" y="146" width="4" height="56" rx="2" fill="#bef264"/>
+</g>
+<text x="460" y="170" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Assinatura (HMAC)</text>
+<text x="460" y="189" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">um hash que exige chave secreta</text>
+<path transform="translate(669 146) scale(.85)" d="M8 11a4 4 0 1 0 .01 0M11 12l9-9M17 6l3 3M14 9l2 2" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="60" y="270" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="270" width="260" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="66" y="280" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="80" y="299" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Arredonda a 2 casas</text>
+<text x="80" y="318" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">muita gente divide um escore</text>
+<path transform="translate(289 280) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="440" y="366" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="440" y="366" width="260" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="2.6"/>
+<rect x="446" y="376" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="460" y="395" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Banco, 90 dias</text>
+<text x="460" y="414" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">escore, motivos, assinatura</text>
+<path transform="translate(669 376) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="60" y="366" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="366" width="260" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="66" y="376" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="80" y="395" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Resposta</text>
+<text x="80" y="414" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">escore e motivos em palavras</text>
+<path transform="translate(289 376) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="213.815" y="109" width="57.37" height="20" rx="6" fill="#0b0d0e"/>
+<text x="242.5" y="123.5" font-size="13" fill="#f2f4f3" text-anchor="middle">valores</text>
+<rect x="488.815" y="109" width="57.37" height="20" rx="6" fill="#0b0d0e"/>
+<text x="517.5" y="123.5" font-size="13" fill="#f2f4f3" text-anchor="middle">valores</text>
+<rect x="197" y="231" width="91.17" height="20" rx="6" fill="#0b0d0e"/>
+<text x="242.585" y="245.5" font-size="13" fill="#f2f4f3" text-anchor="middle">escore exato</text>
+<rect x="346.31" y="278" width="132.38" height="20" rx="6" fill="#0b0d0e"/>
+<text x="412.5" y="292.5" font-size="13" fill="#f2f4f3" text-anchor="middle">escore arredondado</text>
+<rect x="603" y="279" width="64.78" height="20" rx="6" fill="#0b0d0e"/>
+<text x="635.39" y="293.5" font-size="13" fill="#f2f4f3" text-anchor="middle">32 bytes</text>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">Fluxo de dados. Siga um pedido para baixo. O caminho da esquerda termina na resposta, o da direita termina no</text>
+<text x="20" y="546" font-size="13" fill="#b9c3ca">banco.</text>
+</svg>

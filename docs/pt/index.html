@@ -1,0 +1,986 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Um escore de crédito que dá para pedir duas vezes</title><meta name="description" content="Um formulário de pagamento estoura o tempo e o cliente pede de novo. Isso é uma segunda decisão sobre a pessoa? Esta API pequena responde que não, guarda poucos dados pessoais e roda no seu computador com um comando.">
+<style>/* Colours, once, with the same names as tools/figures.py. */
+:root { --bg: #0b0d0e; --panel: #14181b; --line: #2a3036; --ink: #f2f4f3; --soft: #b9c3ca; --mint: #6ee7b7; --sky: #8fd3ff; }
+/* Padding stays inside the width, so nothing grows by surprise. */
+* { box-sizing: border-box; }
+/* Smooth jumps from the menu, with room for the sticky bar. */
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; background: var(--bg); }
+/* Light text on dark needs a generous size and line height. */
+body { margin: 0; color: var(--ink); font: 1.0625rem/1.65 Inter, "Segoe UI", Helvetica, Arial, sans-serif; overflow-wrap: anywhere; }
+/* One readable column for all parts of the page. */
+header, main, footer { width: min(100% - 2rem, 60rem); margin-inline: auto; }
+/* Links are told apart by colour and by the underline. */
+a { color: var(--sky); }
+/* A visible focus ring for keyboard users. */
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: .4rem; }
+/* The skip link is off the screen until it takes the focus. */
+.skip { position: absolute; left: -99rem; }
+/* When focused it comes back over everything else. */
+.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--panel); padding: .6rem 1rem; }
+/* The bar at the top shows how much of the page was read. */
+.progress { position: fixed; inset: 0 auto auto 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--mint); z-index: 8; }
+/* The menu stays in sight and scrolls sideways on a phone. */
+nav { position: sticky; top: 0; z-index: 7; display: flex; gap: 1.1rem; align-items: center; overflow-x: auto; padding: .7rem 1rem; background: rgb(11 13 14 / .94); border-bottom: 1px solid var(--line); white-space: nowrap; }
+/* Menu links are quiet until they are current. */
+nav a { color: var(--soft); text-decoration: none; padding: .3rem 0; border-bottom: 2px solid transparent; }
+/* The current section has a line as well as a colour. */
+nav a[aria-current] { color: var(--ink); border-color: var(--mint); }
+/* Buttons and fields share one look. */
+button, input, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid #5a6b78; border-radius: .6rem; padding: .45rem .9rem; }
+/* The pointer says that it can be pressed. */
+button { cursor: pointer; }
+/* Language and motion move to the end of the menu. */
+#language { margin-left: auto; color: var(--ink); border: 1px solid #5a6b78; border-radius: .6rem; padding: .35rem .8rem; }
+/* The motion switch is as quiet as the link beside it. */
+#motion { font-size: .95rem; }
+/* A colour for sliders and check boxes that fits the theme. */
+input { accent-color: var(--mint); }
+/* A slider needs the whole width to be precise. */
+input[type="range"] { width: 100%; padding: 0; }
+/* The title scales with the screen. */
+h1 { font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.1; margin: 2.5rem 0 1rem; text-wrap: balance; }
+/* Section titles carry a mint rule. */
+h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 4rem 0 1.2rem; padding-left: .9rem; border-left: 4px solid var(--mint); }
+/* The lead is larger, because many readers stop there. */
+header p { font-size: 1.2rem; color: var(--soft); max-width: 44rem; }
+/* Drawings never grow past the column. */
+header svg, img { display: block; width: 100%; height: auto; margin-top: 1.5rem; border-radius: 1.1rem; }
+/* Figures share one frame. */
+figure { margin: 0 0 2.5rem; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; }
+/* Captions are softer than the figure. */
+figcaption, caption { color: var(--soft); padding: .8rem .2rem 0; text-align: left; }
+/* Wide content scrolls inside its own box, never the page. */
+.scroll { overflow-x: auto; }
+/* Under this width the text in a figure would be too small to read. */
+.scroll > svg { display: block; width: 100%; min-width: 40rem; height: auto; margin-inline: auto; }
+/* Lists that are not sentences lose their bullets. */
+.cards, .list { list-style: none; padding: 0; margin: 0; }
+/* Cards fill the row and wrap when there is no room. */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+/* Each card has the same frame as a figure. */
+.cards li, .list li, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem; }
+/* The number is the first thing to see. */
+.cards strong { display: block; font-size: 1.9rem; line-height: 1.2; color: var(--mint); }
+/* The meaning goes on its own line. */
+.cards span { display: block; }
+/* The source is small but still readable. */
+small { color: var(--soft); font-size: .875rem; }
+/* Air between the items of a list. */
+.list li { margin-bottom: .7rem; }
+/* Tables use the full column. */
+table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; font-variant-numeric: tabular-nums; }
+/* A thin line between rows guides the eye. */
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
+/* A number must never break in the middle; a wide table scrolls instead. */
+th, td { overflow-wrap: normal; }
+/* Header cells are softer than the data. */
+th { color: var(--soft); font-weight: 600; }
+/* One closed block per file. */
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; margin-bottom: .8rem; }
+/* The whole row of the file name can be pressed. */
+summary { cursor: pointer; padding: .9rem 1.1rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+/* Code scrolls inside its block; the left space holds the line numbers. */
+.code { margin: 0; padding: .5rem 1rem 1rem 3.6rem; overflow: auto; max-height: 32rem; color: var(--soft); }
+/* Code keeps its spaces and does not wrap. */
+.code code { white-space: pre; font: .92rem/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
+/* The selected line is lit, for the mouse and for the keyboard. */
+.code li:hover, .code li:focus { background: #22303a; outline: none; }
+/* The explanation stays in sight while the code scrolls. */
+.why { position: sticky; top: 4rem; z-index: 5; margin: 0 0 1rem; padding: .9rem 1.1rem; min-height: 5.2rem; background: #12241d; border: 1px solid var(--mint); border-radius: 1rem; }
+/* The simulator puts controls and result side by side when there is room. */
+.panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; }
+/* A label sits over its field, so both fit on a phone. */
+.panel label { display: block; margin-bottom: 1rem; }
+/* The value of a slider is easy to find. */
+output { font-weight: 700; color: var(--mint); font-variant-numeric: tabular-nums; }
+/* The footer is quiet. */
+footer { margin-block: 5rem 3rem; color: var(--soft); border-top: 1px solid var(--line); padding-top: 1.5rem; }
+/* Readers who ask for less motion get no smooth scrolling either. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style></head><body>
+<a class="skip" href="#summary">Ir para o conteúdo</a><div class="progress" aria-hidden="true"></div>
+<nav aria-label="Seções"><a href="#summary">Resumo</a><a href="#design">Como funciona</a><a href="#simulator">Tente descobrir a renda</a><a href="#code">O código, linha por linha</a><a href="#results">Resultados</a><a href="#decisions">Decisões</a><a href="#limits">Limites</a><a id="language" href="../" hreflang="en-GB" lang="en-GB">English</a><button type="button" id="motion" data-stop="Parar animação" data-start="Animar" aria-pressed="false">Parar animação</button></nav>
+<header><h1>Um escore de crédito que dá para pedir duas vezes</h1><p>Um formulário de pagamento estoura o tempo e o cliente pede de novo. Isso é uma segunda decisão sobre a pessoa? Esta API pequena responde que não, guarda poucos dados pessoais e roda no seu computador com um comando.</p><a href="https://github.com/sophie-pyxis/case-ml-scoring-api">Abrir o repositório</a><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" role="img" aria-labelledby="hero-t hero-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="hero-t">32 pedidos com uma chave, um único escore</title>
+<desc id="hero-d">Três cartas iguais voam sobre uma paisagem noturna até um mostrador aceso; um único selo repousa ao lado.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="434" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">32 pedidos com uma chave, um único escore</text>
+<g transform="translate(0 54)">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241542"/><stop offset=".7" stop-color="#0f2b2a"/><stop offset="1" stop-color="#0b0d0e"/></linearGradient><linearGradient id="risk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7b7"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#fb7185"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#6ee7b7" stop-opacity=".38"/><stop offset="1" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient></defs><rect x="12" width="736" height="330" rx="16" fill="url(#sky)"/>
+<circle class="twinkle" style="animation-delay:0.00s" cx="30" cy="14" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.37s" cx="197" cy="75" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.74s" cx="364" cy="136" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.11s" cx="531" cy="47" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.48s" cx="698" cy="108" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.85s" cx="165" cy="19" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.22s" cx="332" cy="80" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.59s" cx="499" cy="141" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.96s" cx="666" cy="52" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.33s" cx="133" cy="113" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.70s" cx="300" cy="24" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.07s" cx="467" cy="85" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.44s" cx="634" cy="146" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.81s" cx="101" cy="57" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.18s" cx="268" cy="118" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.55s" cx="435" cy="29" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.92s" cx="602" cy="90" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.29s" cx="69" cy="151" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.66s" cx="236" cy="62" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.03s" cx="403" cy="123" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.40s" cx="570" cy="34" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.77s" cx="37" cy="95" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.14s" cx="204" cy="156" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.51s" cx="371" cy="67" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.88s" cx="538" cy="128" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.25s" cx="705" cy="39" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.62s" cx="172" cy="100" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.99s" cx="339" cy="161" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.36s" cx="506" cy="72" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.73s" cx="673" cy="133" r="1.4" fill="#fff"/>
+<path d="M12 262C120 206 210 250 320 228S560 196 748 246V300H12Z" fill="#12413b"/><path d="M12 292C160 246 300 300 430 276S650 262 748 286V314Q748 330 732 330H28Q12 330 12 314Z" fill="#0c2b29"/><circle class="wave" cx="452" cy="180" r="190" fill="url(#glow)"/>
+<path d="M322 220A130 130 0 0 1 582 220Z" fill="#0e1417" stroke="#33444a" stroke-width="2"/><path d="M340 214A112 112 0 0 1 564 214" fill="none" stroke="url(#risk)" stroke-width="15"/>
+<line x1="360.0" y1="214.0" x2="372.0" y2="214.0" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="364.5" y1="185.6" x2="375.9" y2="189.3" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="377.6" y1="159.9" x2="387.3" y2="167.0" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="397.9" y1="139.6" x2="405.0" y2="149.3" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="423.6" y1="126.5" x2="427.3" y2="137.9" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="452.0" y1="122.0" x2="452.0" y2="134.0" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="480.4" y1="126.5" x2="476.7" y2="137.9" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="506.1" y1="139.6" x2="499.0" y2="149.3" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="526.4" y1="159.9" x2="516.7" y2="167.0" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="539.5" y1="185.6" x2="528.1" y2="189.3" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="544.0" y1="214.0" x2="532.0" y2="214.0" stroke="#b9c3ca" stroke-width="2"/>
+<g class="dot"><animateTransform attributeName="transform" type="rotate" dur="7s" values="-56 452 214;-48 452 214;-58 452 214;-56 452 214" repeatCount="indefinite"/><path d="M447 214L452 138L457 214Z" fill="#f2f4f3"/></g><circle cx="452" cy="214" r="13" fill="#6ee7b7"/><circle cx="452" cy="214" r="5" fill="#0e1417"/>
+<path d="M136 92C226 56 260 150 322 186" fill="none" stroke="#8fd3ff" stroke-opacity=".5" stroke-dasharray="2 7"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="3.40s" begin="-0.00s" repeatCount="indefinite" path="M136 92C226 56 260 150 322 186"/></circle>
+<g class="float" style="animation-delay:-0.0s" opacity="1">
+<rect x="56" y="66" width="78" height="52" rx="7" fill="#efe9ff" stroke="#c084fc"/>
+<path d="M59 70l36 27l36-27" fill="none" stroke="#7c4fc4" stroke-width="3"/>
+<circle cx="95" cy="98" r="6" fill="#facc15"/></g>
+<path d="M192 160C282 124 260 162 322 194" fill="none" stroke="#8fd3ff" stroke-opacity=".5" stroke-dasharray="2 7"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="3.40s" begin="-1.10s" repeatCount="indefinite" path="M192 160C282 124 260 162 322 194"/></circle>
+<g class="float" style="animation-delay:-1.7s" opacity="0.55">
+<rect x="112" y="134" width="78" height="52" rx="7" fill="#efe9ff" stroke="#c084fc"/>
+<path d="M115 138l36 27l36-27" fill="none" stroke="#7c4fc4" stroke-width="3"/>
+<circle cx="151" cy="166" r="6" fill="#facc15"/></g>
+<path d="M144 232C234 196 260 174 322 202" fill="none" stroke="#8fd3ff" stroke-opacity=".5" stroke-dasharray="2 7"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="3.40s" begin="-2.20s" repeatCount="indefinite" path="M144 232C234 196 260 174 322 202"/></circle>
+<g class="float" style="animation-delay:-3.4s" opacity="0.55">
+<rect x="64" y="206" width="78" height="52" rx="7" fill="#efe9ff" stroke="#c084fc"/>
+<path d="M67 210l36 27l36-27" fill="none" stroke="#7c4fc4" stroke-width="3"/>
+<circle cx="103" cy="238" r="6" fill="#facc15"/></g>
+<path d="M582 206C626 200 652 184 668 158" fill="none" stroke="#6ee7b7" stroke-width="2.4"/><circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="2.60s" begin="-0.00s" repeatCount="indefinite" path="M582 206C626 200 652 184 668 158"/></circle>
+<g class="float">
+<circle cx="714.0" cy="108.0" r="8" fill="#34b98a"/><circle cx="711.7" cy="122.2" r="8" fill="#34b98a"/><circle cx="705.2" cy="135.0" r="8" fill="#34b98a"/><circle cx="695.0" cy="145.2" r="8" fill="#34b98a"/><circle cx="682.2" cy="151.7" r="8" fill="#34b98a"/><circle cx="668.0" cy="154.0" r="8" fill="#34b98a"/><circle cx="653.8" cy="151.7" r="8" fill="#34b98a"/><circle cx="641.0" cy="145.2" r="8" fill="#34b98a"/><circle cx="630.8" cy="135.0" r="8" fill="#34b98a"/><circle cx="624.3" cy="122.2" r="8" fill="#34b98a"/><circle cx="622.0" cy="108.0" r="8" fill="#34b98a"/><circle cx="624.3" cy="93.8" r="8" fill="#34b98a"/><circle cx="630.8" cy="81.0" r="8" fill="#34b98a"/><circle cx="641.0" cy="70.8" r="8" fill="#34b98a"/><circle cx="653.8" cy="64.3" r="8" fill="#34b98a"/><circle cx="668.0" cy="62.0" r="8" fill="#34b98a"/><circle cx="682.2" cy="64.3" r="8" fill="#34b98a"/><circle cx="695.0" cy="70.8" r="8" fill="#34b98a"/><circle cx="705.2" cy="81.0" r="8" fill="#34b98a"/><circle cx="711.7" cy="93.8" r="8" fill="#34b98a"/>
+<circle cx="668" cy="108" r="46" fill="#34b98a"/><circle cx="668" cy="108" r="35" fill="#0f3d30"/><path d="M652 109l12 13l22-28" fill="none" stroke="#d1fae5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<line x1="20" y1="398" x2="740" y2="398" stroke="#2a3036"/>
+<text x="20" y="418" font-size="13" fill="#b9c3ca">Cena. Cópias de uma carta voam até o mostrador. Só um selo sai.</text>
+</svg>
+</header>
+<main><section id="summary"><h2>Resumo</h2><ul class="cards"><li><strong>1 de 32</strong><span>escores criados por 32 pedidos com uma chave</span><small>make demo</small></li><li><strong>1.732</strong><span>rendas servem para um escore gravado; a versão 1 deixava exatamente 1</span><small>make demo</small></li><li><strong>0,7215</strong><span>AUC como servida; o teto destes dados é 0,7222</span><small>make demo</small></li><li><strong>0</strong><span>contas, cartões ou segredos necessários para rodar</span><small>make up</small></li></ul></section><section id="design"><h2>Como funciona</h2><figure><div class="scroll" tabindex="0" role="group" aria-label="As regras nunca importam framework web nem banco, então os dois lados rodam o mesmo código testado."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 642" width="760" role="img" aria-labelledby="parts-t parts-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="parts-t">Um só núcleo de regras atende o notebook e a nuvem</title>
+<desc id="parts-d">Um cliente chama o FastAPI no notebook ou o Lambda na AWS. Os dois chamam as mesmas regras, que usam uma porta de armazenamento.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="642" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Um só núcleo de regras atende o notebook e a nuvem</text>
+<g transform="translate(0 54)">
+<rect x="14" y="100" width="356" height="408" rx="16" fill="#a1a1aa" fill-opacity="0.05" stroke="#a1a1aa" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<rect x="390" y="100" width="356" height="408" rx="16" fill="#a1a1aa" fill-opacity="0.05" stroke="#a1a1aa" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<path d="M314 66L314 84L160 84L160 146" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(160 146) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.34s" begin="-0.00s" repeatCount="indefinite" path="M314 66L314 84L160 84L160 146"/></circle>
+<path d="M446 66L446 84L600 84L600 146" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(600 146) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.34s" begin="-0.40s" repeatCount="indefinite" path="M446 66L446 84L600 84L600 146"/></circle>
+<path d="M160 212L160 246L252 246L252 278" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(252 278) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.26s" begin="-0.80s" repeatCount="indefinite" path="M160 212L160 246L252 246L252 278"/></circle>
+<path d="M600 212L600 246L508 246L508 278" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(508 278) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.26s" begin="-1.20s" repeatCount="indefinite" path="M600 212L600 246L508 246L508 278"/></circle>
+<path d="M252 356L252 390L160 390L160 424" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(160 424) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.29s" begin="-1.60s" repeatCount="indefinite" path="M252 356L252 390L160 390L160 424"/></circle>
+<path d="M508 356L508 390L600 390L600 424" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(600 424) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.29s" begin="-2.00s" repeatCount="indefinite" path="M508 356L508 390L600 390L600 424"/></circle>
+<text x="30" y="124" font-size="13.5" font-weight="700" fill="#a1a1aa" text-anchor="start">Seu computador</text>
+<text x="406" y="124" font-size="13.5" font-weight="700" fill="#a1a1aa" text-anchor="start">AWS, opcional</text>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="270" y="6" width="220" height="60" rx="12" fill="#14181b"/>
+<rect x="270" y="6" width="220" height="60" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="276" y="16" width="4" height="40" rx="2" fill="#f472b6"/>
+</g>
+<text x="290" y="32" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Cliente</text>
+<text x="290" y="51" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">navegador, curl ou sistema</text>
+<path transform="translate(459 16) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="60" y="146" width="200" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="146" width="200" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="66" y="156" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="80" y="175" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">FastAPI</text>
+<text x="80" y="194" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">confere a chave do cliente</text>
+<path transform="translate(229 156) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="500" y="146" width="200" height="66" rx="12" fill="#14181b"/>
+<rect x="500" y="146" width="200" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="506" y="156" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="520" y="165.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">API Gateway,</text>
+<text x="520" y="184.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Lambda</text>
+<text x="520" y="203.5" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">o IAM autentica</text>
+<path transform="translate(669 156) scale(.85)" d="M7 19a4 4 0 0 1-1-8 6 6 0 0 1 12-1 4.500 4.500 0 0 1 0 9z" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="180" y="278" width="400" height="78" rx="12" fill="#14181b"/>
+<rect x="180" y="278" width="400" height="78" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="186" y="288" width="4" height="58" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="200" y="313" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Regras HTTP e serviço</text>
+<text x="200" y="332" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">sem framework, sem banco</text>
+<path transform="translate(549 288) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="60" y="424" width="200" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="424" width="200" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="66" y="434" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="80" y="453" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Arquivo SQLite</text>
+<text x="80" y="472" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">chave em um arquivo</text>
+<path transform="translate(229 434) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="500" y="424" width="200" height="66" rx="12" fill="#14181b"/>
+<rect x="500" y="424" width="200" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="506" y="434" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="520" y="453" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">DynamoDB</text>
+<text x="520" y="472" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">chave dentro do KMS</text>
+<path transform="translate(669 434) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="170.83" y="59" width="92.34" height="20" rx="6" fill="#0b0d0e"/>
+<text x="217" y="73.5" font-size="13" fill="#f2f4f3" text-anchor="middle">X-API-Key</text>
+<rect x="508.985" y="59" width="68.03" height="20" rx="6" fill="#0b0d0e"/>
+<text x="543" y="73.5" font-size="13" fill="#f2f4f3" text-anchor="middle">assinada</text>
+<rect x="149.53" y="251" width="68.94" height="20" rx="6" fill="#0b0d0e"/>
+<text x="184" y="265.5" font-size="13" fill="#f2f4f3" text-anchor="middle">respond()</text>
+<rect x="541.53" y="251" width="68.94" height="20" rx="6" fill="#0b0d0e"/>
+<text x="576" y="265.5" font-size="13" fill="#f2f4f3" text-anchor="middle">respond()</text>
+<rect x="143.095" y="365" width="81.81" height="20" rx="6" fill="#0b0d0e"/>
+<text x="184" y="379.5" font-size="13" fill="#f2f4f3" text-anchor="middle">ScoreStore</text>
+<rect x="535.095" y="365" width="81.81" height="20" rx="6" fill="#0b0d0e"/>
+<text x="576" y="379.5" font-size="13" fill="#f2f4f3" text-anchor="middle">ScoreStore</text>
+</g>
+<line x1="20" y1="588" x2="740" y2="588" stroke="#2a3036"/>
+<text x="20" y="608" font-size="13" fill="#b9c3ca">Contêineres (C4). Caixas são partes, setas são chamadas. A esquerda roda aqui; a direita é a versão opcional na</text>
+<text x="20" y="626" font-size="13" fill="#b9c3ca">AWS, nunca aplicada.</text>
+</svg>
+</div><figcaption>As regras nunca importam framework web nem banco, então os dois lados rodam o mesmo código testado.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="A rede falha depois que o trabalho foi feito. A chave transforma o segundo pedido em uma pergunta sobre o primeiro."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 604" width="760" role="img" aria-labelledby="retry-t retry-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="retry-t">A resposta se perdeu, o cliente pediu de novo, e ainda existe só 1 escore</title>
+<desc id="retry-d">A primeira resposta se perde. A repetição traz a mesma chave; o banco devolve o primeiro registro, marcado como repetido.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="604" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">A resposta se perdeu, o cliente pediu de novo, e ainda existe só 1 escore</text>
+<g transform="translate(0 54)">
+<line x1="95" y1="46" x2="95" y2="498" stroke="#f472b6" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="285" y1="46" x2="285" y2="498" stroke="#c084fc" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="475" y1="46" x2="475" y2="498" stroke="#6ee7b7" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="665" y1="46" x2="665" y2="498" stroke="#38bdf8" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<path d="M95 98L285 98" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(285 98) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-0.00s" repeatCount="indefinite" path="M95 98L285 98"/></circle>
+<path d="M285 144L475 144" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(475 144) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-0.40s" repeatCount="indefinite" path="M285 144L475 144"/></circle>
+<path d="M475 190L665 190" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(665 190) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-0.80s" repeatCount="indefinite" path="M475 190L665 190"/></circle>
+<path d="M665 236L475 236" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(475 236) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-1.20s" repeatCount="indefinite" path="M665 236L475 236"/></circle>
+<path d="M285 282L95 282" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(95 282) rotate(180)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="2.71s" begin="-1.60s" repeatCount="indefinite" path="M285 282L95 282"/></circle>
+<path d="M95 328L285 328" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(285 328) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-2.00s" repeatCount="indefinite" path="M95 328L285 328"/></circle>
+<path d="M285 374L475 374" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(475 374) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-2.40s" repeatCount="indefinite" path="M285 374L475 374"/></circle>
+<path d="M665 420L475 420" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(475 420) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-2.80s" repeatCount="indefinite" path="M665 420L475 420"/></circle>
+<path d="M285 466L95 466" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(95 466) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-3.20s" repeatCount="indefinite" path="M285 466L95 466"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="10" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="10" y="0" width="170" height="46" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="16" y="10" width="4" height="26" rx="2" fill="#f472b6"/>
+</g>
+<text x="30" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Cliente</text>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="200" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="200" y="0" width="170" height="46" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="206" y="10" width="4" height="26" rx="2" fill="#c084fc"/>
+</g>
+<text x="220" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">API</text>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="390" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="390" y="0" width="170" height="46" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect x="396" y="10" width="4" height="26" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="410" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Serviço</text>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="580" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="580" y="0" width="170" height="46" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="586" y="10" width="4" height="26" rx="2" fill="#38bdf8"/>
+</g>
+<text x="600" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Banco</text>
+<rect x="130.18" y="73" width="119.64" height="20" rx="6" fill="#0b0d0e"/>
+<text x="190" y="87.5" font-size="13" fill="#f2f4f3" text-anchor="middle">POST + chave A</text>
+<rect x="360.35" y="119" width="39.3" height="20" rx="6" fill="#0b0d0e"/>
+<text x="380" y="133.5" font-size="13" fill="#f2f4f3" text-anchor="middle">criar</text>
+<rect x="521.88" y="165" width="96.24" height="20" rx="6" fill="#0b0d0e"/>
+<text x="570" y="179.5" font-size="13" fill="#f2f4f3" text-anchor="middle">grava se livre</text>
+<rect x="539.69" y="211" width="60.62" height="20" rx="6" fill="#0b0d0e"/>
+<text x="570" y="225.5" font-size="13" fill="#f2f4f3" text-anchor="middle">gravado</text>
+<rect x="144.415" y="257" width="91.17" height="20" rx="6" fill="#0b0d0e"/>
+<text x="190" y="271.5" font-size="13" fill="#f2f4f3" text-anchor="middle">201 se perde</text>
+<rect x="130.18" y="303" width="119.64" height="20" rx="6" fill="#0b0d0e"/>
+<text x="190" y="317.5" font-size="13" fill="#f2f4f3" text-anchor="middle">POST + chave A</text>
+<rect x="360.35" y="349" width="39.3" height="20" rx="6" fill="#0b0d0e"/>
+<text x="380" y="363.5" font-size="13" fill="#f2f4f3" text-anchor="middle">criar</text>
+<rect x="514.275" y="395" width="111.45" height="20" rx="6" fill="#0b0d0e"/>
+<text x="570" y="409.5" font-size="13" fill="#f2f4f3" text-anchor="middle">primeiro registro</text>
+<rect x="143.96" y="441" width="92.08" height="20" rx="6" fill="#0b0d0e"/>
+<text x="190" y="455.5" font-size="13" fill="#f2f4f3" text-anchor="middle">201, repetido</text>
+</g>
+<line x1="20" y1="568" x2="740" y2="568" stroke="#2a3036"/>
+<text x="20" y="588" font-size="13" fill="#b9c3ca">Sequência. O tempo corre para baixo. Setas cheias são chamadas, tracejadas são respostas, vermelho é falha.</text>
+</svg>
+</div><figcaption>A rede falha depois que o trabalho foi feito. A chave transforma o segundo pedido em uma pergunta sobre o primeiro.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="A versão 1 apagava a linha, então uma repetição atrasada gravava a pessoa de novo."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 518" width="760" role="img" aria-labelledby="life-t life-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="life-t">Um escore apagado fica bloqueado até o dia 90, e uma repetição tardia não o revive</title>
+<desc id="life-d">Livre vira gravado com uma criação. Gravado vira bloqueado ao apagar. Os dois voltam a livre após 90 dias.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="518" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Um escore apagado fica bloqueado até o dia 90, e uma repetição tardia não o</text>
+<text x="20" y="58" font-size="18" font-weight="700" fill="#f2f4f3">revive</text>
+<g transform="translate(0 78)">
+<path d="M97 150L97 68L500 68" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(500 68) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="6.93s" begin="-0.00s" repeatCount="indefinite" path="M97 150L97 68L500 68"/></circle>
+<path d="M500 90.8L300 90.8L300 172.8L230 172.8" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(230 172.8) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="5.03s" begin="-0.40s" repeatCount="indefinite" path="M500 90.8L300 90.8L300 172.8L230 172.8"/></circle>
+<path d="M610 106L610 290" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(610 290) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.63s" begin="-0.80s" repeatCount="indefinite" path="M610 106L610 290"/></circle>
+<path d="M500 328L135 328L135 226" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(135 226) rotate(-90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="6.67s" begin="-1.20s" repeatCount="indefinite" path="M500 328L135 328L135 226"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="40" y="150" width="190" height="76" rx="12" fill="#14181b"/>
+<rect x="40" y="150" width="190" height="76" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="46" y="160" width="4" height="56" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="60" y="184" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Livre</text>
+<text x="60" y="203" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">sem registro, ou vencido</text>
+<path transform="translate(199 160) scale(.85)" d="M12 3a9 9 0 1 0 .01 0M12 7v5l4 3" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="500" y="30" width="220" height="76" rx="12" fill="#14181b"/>
+<rect x="500" y="30" width="220" height="76" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="506" y="40" width="4" height="56" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="520" y="64" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Gravado</text>
+<text x="520" y="83" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">escore, motivos, datas</text>
+<path transform="translate(689 40) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="500" y="290" width="220" height="76" rx="12" fill="#14181b"/>
+<rect x="500" y="290" width="220" height="76" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="506" y="300" width="4" height="56" rx="2" fill="#f87171"/>
+</g>
+<text x="520" y="324" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Apagado</text>
+<text x="520" y="343" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">só restam ids e datas</text>
+<path transform="translate(689 300) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="500" y="252" font-size="14" font-weight="400" fill="#f87171" text-anchor="start">repetir dá 410</text>
+<rect x="263.575" y="43" width="69.85" height="20" rx="6" fill="#0b0d0e"/>
+<text x="298.5" y="57.5" font-size="13" fill="#f2f4f3" text-anchor="middle">criar: 201</text>
+<rect x="356.04" y="95.8" width="87.92" height="20" rx="6" fill="#0b0d0e"/>
+<text x="400" y="110.3" font-size="13" fill="#f2f4f3" text-anchor="middle">90 dias: 404</text>
+<rect x="617" y="188" width="83.76" height="20" rx="6" fill="#0b0d0e"/>
+<text x="658.88" y="202.5" font-size="13" fill="#f2f4f3" text-anchor="middle">apagar: 204</text>
+<rect x="288.815" y="303" width="57.37" height="20" rx="6" fill="#0b0d0e"/>
+<text x="317.5" y="317.5" font-size="13" fill="#f2f4f3" text-anchor="middle">90 dias</text>
+</g>
+<line x1="20" y1="482" x2="740" y2="482" stroke="#2a3036"/>
+<text x="20" y="502" font-size="13" fill="#b9c3ca">Estados. Caixas são estados, setas são eventos. O número na seta é a resposta HTTP.</text>
+</svg>
+</div><figcaption>A versão 1 apagava a linha, então uma repetição atrasada gravava a pessoa de novo.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="O que não é guardado não vaza. O que é guardado diz pouco sobre uma pessoa."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 562" width="760" role="img" aria-labelledby="privacy-t privacy-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="privacy-t">Os quatro dados de entrada nunca chegam ao banco</title>
+<desc id="privacy-d">As entradas alimentam o modelo e uma assinatura. O banco guarda o escore arredondado, os nomes dos motivos e a assinatura.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="562" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Os quatro dados de entrada nunca chegam ao banco</text>
+<g transform="translate(0 54)">
+<path d="M315 72L315 104L190 104L190 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.70s" begin="-0.00s" repeatCount="indefinite" path="M315 72L315 104L190 104L190 136"/></circle>
+<path d="M445 72L445 104L570 104L570 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.70s" begin="-0.40s" repeatCount="indefinite" path="M445 72L445 104L570 104L570 136"/></circle>
+<path d="M190 212L190 270" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 270) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M190 212L190 270"/></circle>
+<path d="M190 336L190 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M190 336L190 366"/></circle>
+<path d="M320 303L505 303L505 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(505 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.54s" begin="-1.60s" repeatCount="indefinite" path="M320 303L505 303L505 366"/></circle>
+<path d="M596 212L596 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(596 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.20s" begin="-2.00s" repeatCount="indefinite" path="M596 212L596 366"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="250" y="6" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="250" y="6" width="260" height="66" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="256" y="16" width="4" height="46" rx="2" fill="#f472b6"/>
+</g>
+<text x="270" y="35" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Entradas na memória</text>
+<text x="270" y="54" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">renda, dívida, histórico, atrasos</text>
+<path transform="translate(479 16) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="60" y="136" width="260" height="76" rx="12" fill="#14181b"/>
+<rect x="60" y="136" width="260" height="76" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect x="66" y="146" width="4" height="56" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="80" y="170" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Modelo</text>
+<text x="80" y="189" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">regressão logística em JSON</text>
+<path transform="translate(289 146) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="440" y="136" width="260" height="76" rx="12" fill="#14181b"/>
+<rect x="440" y="136" width="260" height="76" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="446" y="146" width="4" height="56" rx="2" fill="#bef264"/>
+</g>
+<text x="460" y="170" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Assinatura (HMAC)</text>
+<text x="460" y="189" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">um hash que exige chave secreta</text>
+<path transform="translate(669 146) scale(.85)" d="M8 11a4 4 0 1 0 .01 0M11 12l9-9M17 6l3 3M14 9l2 2" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="60" y="270" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="270" width="260" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="66" y="280" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="80" y="299" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Arredonda a 2 casas</text>
+<text x="80" y="318" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">muita gente divide um escore</text>
+<path transform="translate(289 280) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="440" y="366" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="440" y="366" width="260" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="2.6"/>
+<rect x="446" y="376" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="460" y="395" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Banco, 90 dias</text>
+<text x="460" y="414" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">escore, motivos, assinatura</text>
+<path transform="translate(669 376) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="60" y="366" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="366" width="260" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="66" y="376" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="80" y="395" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Resposta</text>
+<text x="80" y="414" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">escore e motivos em palavras</text>
+<path transform="translate(289 376) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="213.815" y="109" width="57.37" height="20" rx="6" fill="#0b0d0e"/>
+<text x="242.5" y="123.5" font-size="13" fill="#f2f4f3" text-anchor="middle">valores</text>
+<rect x="488.815" y="109" width="57.37" height="20" rx="6" fill="#0b0d0e"/>
+<text x="517.5" y="123.5" font-size="13" fill="#f2f4f3" text-anchor="middle">valores</text>
+<rect x="197" y="231" width="91.17" height="20" rx="6" fill="#0b0d0e"/>
+<text x="242.585" y="245.5" font-size="13" fill="#f2f4f3" text-anchor="middle">escore exato</text>
+<rect x="346.31" y="278" width="132.38" height="20" rx="6" fill="#0b0d0e"/>
+<text x="412.5" y="292.5" font-size="13" fill="#f2f4f3" text-anchor="middle">escore arredondado</text>
+<rect x="603" y="279" width="64.78" height="20" rx="6" fill="#0b0d0e"/>
+<text x="635.39" y="293.5" font-size="13" fill="#f2f4f3" text-anchor="middle">32 bytes</text>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">Fluxo de dados. Siga um pedido para baixo. O caminho da esquerda termina na resposta, o da direita termina no</text>
+<text x="20" y="546" font-size="13" fill="#b9c3ca">banco.</text>
+</svg>
+</div><figcaption>O que não é guardado não vaza. O que é guardado diz pouco sobre uma pessoa.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="O arquivo do modelo é público neste repositório, então o escore exato é tão sensível quanto as entradas."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 292" width="760" role="img" aria-labelledby="leak-t leak-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="leak-t">Com 6 casas o escore aponta 1 renda; com 2 casas servem 1.732 rendas</title>
+<desc id="leak-d">Barras: seis casas deixam 1 renda, três deixam 174, duas deixam 1.732.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="292" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Com 6 casas o escore aponta 1 renda; com 2 casas servem 1.732 rendas</text>
+<g transform="translate(0 54)">
+<text x="20" y="30" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">6 casas</text>
+<rect class="breathe" x="150" y="14" width="2" height="22" rx="5" fill="#f87171" fill-opacity="0.85"/>
+<text x="160" y="30" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">1</text>
+<text x="20" y="64" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">3 casas</text>
+<rect class="breathe" x="150" y="48" width="50.2309" height="22" rx="5" fill="#fb923c" fill-opacity="0.85"/>
+<text x="208.231" y="64" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">174</text>
+<text x="20" y="98" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">2 casas</text>
+<rect class="breathe" x="150" y="82" width="500" height="22" rx="5" fill="#6ee7b7" fill-opacity="0.85"/>
+<text x="658" y="98" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">1.732</text>
+<text x="20" y="146" font-size="14.5" font-weight="400" fill="#b9c3ca" text-anchor="start">O preço: a AUC cai de 0,7221 para 0,7215.</text>
+</g>
+<line x1="20" y1="238" x2="740" y2="238" stroke="#2a3036"/>
+<text x="20" y="258" font-size="13" fill="#b9c3ca">Resultado medido. Mais comprido é mais seguro. Um atacante com o modelo público testa cada renda inteira até</text>
+<text x="20" y="276" font-size="13" fill="#b9c3ca">60.000.</text>
+</svg>
+</div><figcaption>O arquivo do modelo é público neste repositório, então o escore exato é tão sensível quanto as entradas.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Apagar esvazia escore, motivos e assinatura; ids e datas ficam até o dia 90."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" role="img" aria-labelledby="record-t record-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="record-t">O banco tem 8 campos, e nenhum guarda uma entrada</title>
+<desc id="record-d">client: quem pediu; faz parte da chave, então ninguém lê escore alheio; id: assinatura do cliente e da chave de idempotência; created_at: segundos desde 1970; expires_at: 90 dias depois; o código confere a cada leitura; fingerprint: assinatura das entradas; vazia depois de apagar; score: 2 casas; vazio depois de apagar; model_version: quais pesos deram o escore; reasons: nomes das entradas que elevaram o risco</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="350" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">O banco tem 8 campos, e nenhum guarda uma entrada</text>
+<g transform="translate(0 54)">
+<rect x="20" y="4" width="720" height="236" rx="12" fill="#14181b" stroke="#38bdf8" stroke-width="1.4"/>
+<rect class="wave" x="20" y="4" width="720" height="32" rx="12" fill="#38bdf8" fill-opacity="0.2"/>
+<text x="34" y="25" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">registro do escore</text>
+<text x="34" y="57" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">client</text>
+<text x="726" y="57" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">quem pediu; parte da chave, então ninguém lê escore alheio</text>
+<text x="34" y="81" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">id</text>
+<text x="726" y="81" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">assinatura do cliente e da chave de idempotência</text>
+<text x="34" y="105" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">created_at</text>
+<text x="726" y="105" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">segundos desde 1970</text>
+<text x="34" y="129" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">expires_at</text>
+<text x="726" y="129" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">90 dias depois; o código confere a cada leitura</text>
+<text x="34" y="153" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">fingerprint</text>
+<text x="726" y="153" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">assinatura das entradas; vazia depois de apagar</text>
+<text x="34" y="177" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">score</text>
+<text x="726" y="177" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">2 casas; vazio depois de apagar</text>
+<text x="34" y="201" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">model_version</text>
+<text x="726" y="201" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">quais pesos deram o escore</text>
+<text x="34" y="225" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">reasons</text>
+<text x="726" y="225" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">nomes das entradas que elevaram o risco</text>
+</g>
+<line x1="20" y1="314" x2="740" y2="314" stroke="#2a3036"/>
+<text x="20" y="334" font-size="13" fill="#b9c3ca">Modelo de dados. À esquerda o campo, à direita a finalidade. O mesmo registro vive no SQLite e no DynamoDB.</text>
+</svg>
+</div><figcaption>Apagar esvazia escore, motivos e assinatura; ids e datas ficam até o dia 90.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="O desenho serve para este modelo e não serve para muitos outros. A figura diz onde ele termina."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" role="img" aria-labelledby="choose-t choose-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="choose-t">JSON basta enquanto o modelo for uma soma ponderada</title>
+<desc id="choose-d">Soma ponderada: JSON. Árvores ou redes: ONNX. Tráfego pesado ou placas gráficas: servidor de modelo.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="434" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">JSON basta enquanto o modelo for uma soma ponderada</text>
+<g transform="translate(0 54)">
+<path d="M330 55L480 55" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(480 55) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.14s" begin="-0.00s" repeatCount="indefinite" path="M330 55L480 55"/></circle>
+<path d="M185 90L185 140" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(185 140) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M185 90L185 140"/></circle>
+<path d="M330 175L480 175" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(480 175) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.14s" begin="-0.80s" repeatCount="indefinite" path="M330 175L480 175"/></circle>
+<path d="M185 210L185 254" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(185 254) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M185 210L185 254"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="40" y="20" width="290" height="70" rx="12" fill="#14181b"/>
+<rect x="40" y="20" width="290" height="70" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="46" y="30" width="4" height="50" rx="2" fill="#fb923c"/>
+</g>
+<text x="60" y="41.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">O modelo é uma soma</text>
+<text x="60" y="60.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">ponderada?</text>
+<text x="60" y="79.5" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">por exemplo, regressão logística</text>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="40" y="140" width="290" height="70" rx="12" fill="#14181b"/>
+<rect x="40" y="140" width="290" height="70" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="46" y="150" width="4" height="50" rx="2" fill="#fb923c"/>
+</g>
+<text x="60" y="171" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Ele cabe na função?</text>
+<text x="60" y="190" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">tamanho, memória e tempo</text>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="480" y="20" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="480" y="20" width="250" height="70" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="486" y="30" width="4" height="50" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="500" y="51" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">JSON e Python puro</text>
+<text x="500" y="70" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">legível em uma revisão</text>
+<path transform="translate(699 30) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="480" y="140" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="480" y="140" width="250" height="70" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="486" y="150" width="4" height="50" rx="2" fill="#38bdf8"/>
+</g>
+<text x="500" y="171" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Arquivo ONNX e runtime</text>
+<text x="500" y="190" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">mais uma lib para atualizar</text>
+<path transform="translate(699 150) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="60" y="254" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="60" y="254" width="250" height="70" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="66" y="264" width="4" height="50" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="80" y="285" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Servidor de modelo</text>
+<text x="80" y="304" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">sempre ligado, sempre custa</text>
+<path transform="translate(279 264) scale(.85)" d="M7 19a4 4 0 0 1-1-8 6 6 0 0 1 12-1 4.500 4.500 0 0 1 0 9z" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="388.145" y="30" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="405" y="44.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="192" y="105" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="209.115" y="119.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+<rect x="388.145" y="150" width="33.71" height="20" rx="6" fill="#0b0d0e"/>
+<text x="405" y="164.5" font-size="13" fill="#f2f4f3" text-anchor="middle">sim</text>
+<rect x="192" y="222" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="209.115" y="236.5" font-size="13" fill="#f2f4f3" text-anchor="middle">não</text>
+</g>
+<line x1="20" y1="398" x2="740" y2="398" stroke="#2a3036"/>
+<text x="20" y="418" font-size="13" fill="#b9c3ca">Decisão. Responda às perguntas de cima para baixo. A caixa verde é a escolha deste repositório.</text>
+</svg>
+</div><figcaption>O desenho serve para este modelo e não serve para muitos outros. A figura diz onde ele termina.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Cada linha é um teste com nome em tests/test_service.py ou tests/test_http.py."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 508" width="760" role="img" aria-labelledby="defects-t defects-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="defects-t">9 falhas da versão 1, cada uma com um teste que falhou antes</title>
+<desc id="defects-d">Dois clientes, mesma chave: antes dividiam um escore, agora dois escores; Repetir após 90 dias: antes 201 e depois 404, agora um escore novo; Ler escore alheio: antes 200, agora 404; Apagar escore alheio: antes apagava, agora não muda nada; Repetir após apagar: antes gravava de novo, agora 410; Achar a renda pelo hash: antes 4.322 tentativas, agora exige a chave secreta; Base64 quebrado: antes 500, agora 400; Nome repetido no JSON: antes aceito, agora 400; Número com 5.000 dígitos: antes 500, agora 400</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="508" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">9 falhas da versão 1, cada uma com um teste que falhou antes</text>
+<g transform="translate(0 54)">
+<rect x="12" y="36" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-0.00s" repeatCount="indefinite" path="M446 55L516 55"/></circle>
+<rect x="12" y="76" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-0.50s" repeatCount="indefinite" path="M446 95L516 95"/></circle>
+<rect x="12" y="116" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-1.00s" repeatCount="indefinite" path="M446 135L516 135"/></circle>
+<rect x="12" y="156" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-1.50s" repeatCount="indefinite" path="M446 175L516 175"/></circle>
+<rect x="12" y="196" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-2.00s" repeatCount="indefinite" path="M446 215L516 215"/></circle>
+<rect x="12" y="236" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-2.50s" repeatCount="indefinite" path="M446 255L516 255"/></circle>
+<rect x="12" y="276" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-3.00s" repeatCount="indefinite" path="M446 295L516 295"/></circle>
+<rect x="12" y="316" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-3.50s" repeatCount="indefinite" path="M446 335L516 335"/></circle>
+<rect x="12" y="356" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-4.00s" repeatCount="indefinite" path="M446 375L516 375"/></circle>
+<text x="20" y="22" font-size="14" font-weight="700" fill="#b9c3ca" text-anchor="start">O que tentamos</text>
+<text x="300" y="22" font-size="14" font-weight="700" fill="#f87171" text-anchor="start">Versão 1</text>
+<text x="530" y="22" font-size="14" font-weight="700" fill="#6ee7b7" text-anchor="start">Agora</text>
+<text x="24" y="60" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Dois clientes, mesma chave</text>
+<text x="300" y="60" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">dividiam um escore</text>
+<text x="530" y="60" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">dois escores</text>
+<text x="24" y="100" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Repetir após 90 dias</text>
+<text x="300" y="100" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">201 e depois 404</text>
+<text x="530" y="100" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">um escore novo</text>
+<text x="24" y="140" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Ler escore alheio</text>
+<text x="300" y="140" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">200</text>
+<text x="530" y="140" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">404</text>
+<text x="24" y="180" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Apagar escore alheio</text>
+<text x="300" y="180" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">apagava</text>
+<text x="530" y="180" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">não muda nada</text>
+<text x="24" y="220" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Repetir após apagar</text>
+<text x="300" y="220" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">gravava de novo</text>
+<text x="530" y="220" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">410</text>
+<text x="24" y="260" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Achar a renda pelo hash</text>
+<text x="300" y="260" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">4.322 tentativas</text>
+<text x="530" y="260" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">exige a chave secreta</text>
+<text x="24" y="300" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Base64 quebrado</text>
+<text x="300" y="300" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">500</text>
+<text x="530" y="300" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+<text x="24" y="340" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Nome repetido no JSON</text>
+<text x="300" y="340" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">aceito</text>
+<text x="530" y="340" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+<text x="24" y="380" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Número com 5.000 dígitos</text>
+<text x="300" y="380" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">500</text>
+<text x="530" y="380" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+</g>
+<line x1="20" y1="472" x2="740" y2="472" stroke="#2a3036"/>
+<text x="20" y="492" font-size="13" fill="#b9c3ca">Antes e depois. Uma tentativa por linha. Vermelho é a versão 1, verde é o comportamento atual.</text>
+</svg>
+</div><figcaption>Cada linha é um teste com nome em tests/test_service.py ou tests/test_http.py.</figcaption></figure></section><section id="simulator"><h2>Tente descobrir a renda</h2><!-- The simulator: the reader plays the attacker who stole the store and knows the public model. -->
+<!-- {"version":"1.0.0","intercept":-1.829013046,"features":[{"name":"income_monthly","mean":4513.329076,"scale":2389.064509,"weight":-0.08960657967,"minimum":0,"maximum":1000000,"reason":"Lower monthly income than the average customer"},{"name":"debt_ratio","mean":0.3333969254,"scale":0.1775113101,"weight":0.4130183252,"minimum":0,"maximum":5,"reason":"Higher debt compared with income than the average customer"},{"name":"months_as_customer","mean":90.21833333,"scale":51.66785845,"weight":-0.3274510024,"minimum":0,"maximum":1200,"reason":"Shorter history as a customer than the average"},{"name":"late_payments_12m","mean":0.9521333333,"scale":0.9288570659,"weight":0.4869766739,"minimum":0,"maximum":12,"reason":"More late payments in the last 12 months than the average customer"}],"metrics":{"auc":0.7221,"brier":0.1212,"base_rate":0.1598}} is replaced by tools/build_docs.py with the weights that the API serves. -->
+<script type="application/json" id="model">{"version":"1.0.0","intercept":-1.829013046,"features":[{"name":"income_monthly","mean":4513.329076,"scale":2389.064509,"weight":-0.08960657967,"minimum":0,"maximum":1000000,"reason":"Lower monthly income than the average customer"},{"name":"debt_ratio","mean":0.3333969254,"scale":0.1775113101,"weight":0.4130183252,"minimum":0,"maximum":5,"reason":"Higher debt compared with income than the average customer"},{"name":"months_as_customer","mean":90.21833333,"scale":51.66785845,"weight":-0.3274510024,"minimum":0,"maximum":1200,"reason":"Shorter history as a customer than the average"},{"name":"late_payments_12m","mean":0.9521333333,"scale":0.9288570659,"weight":0.4869766739,"minimum":0,"maximum":12,"reason":"More late payments in the last 12 months than the average customer"}],"metrics":{"auc":0.7221,"brier":0.1212,"base_rate":0.1598}}</script>
+<p>Você roubou o banco. Ele guarda um escore, e o arquivo do modelo é público. Você também conhece a dívida, o histórico e os atrasos desta pessoa. Dá para calcular a renda?</p>
+<div class="panel" id="attack">
+  <div>
+    <label>Renda real da pessoa: <output id="income-value"></output>
+      <input type="range" id="income" min="500" max="20000" step="1" value="4321"></label>
+    <label>Casas decimais no escore gravado: <output id="decimals-value"></output>
+      <input type="range" id="decimals" min="1" max="6" step="1" value="6"></label>
+    <label>Parte da renda que vai para dívidas: <output id="debt-value"></output>
+      <input type="range" id="debt" min="0" max="1" step="0.01" value="0.3"></label>
+    <label>Atrasos em 12 meses: <output id="late-value"></output>
+      <input type="range" id="late" min="0" max="12" step="1" value="1"></label>
+  </div>
+  <div>
+    <p>Escore gravado: <output id="stored"></output></p>
+    <!-- The green area holds every income that fits the stored score. -->
+    <svg viewBox="0 0 400 92" role="img" aria-label="Faixa de rendas que servem para o escore gravado">
+      <rect x="0" y="30" width="400" height="26" rx="8" fill="#22303a"/>
+      <rect id="range" x="0" y="30" width="4" height="26" rx="4" fill="#6ee7b7"/>
+      <path id="real" d="M-6 14h12l-6 12z" fill="#facc15"/>
+      <text x="0" y="82" fill="#b9c3ca" font-size="15">0</text>
+      <text x="400" y="82" fill="#b9c3ca" font-size="15" text-anchor="end">60.000</text>
+    </svg>
+    <p id="verdict" role="status" aria-live="polite"></p>
+  </div>
+</div>
+</section><section id="code"><h2>O código, linha por linha</h2><p class="why" role="status" aria-live="polite">Abra um arquivo e aponte para uma linha, ou use as setas do teclado.</p><details><summary>src/scoring_api/service.py</summary><ol class="code"><li tabindex="-1" data-why="compare_digest compara dois textos sem revelar onde eles diferem." value="16"><code>import hmac</code></li><li tabindex="-1" data-why="JSON dá um único texto exato para um conjunto de valores." value="19"><code>import json</code></li><li tabindex="-1" data-why="Callable descreve o relógio, que os testes substituem." value="22"><code>from collections.abc import Callable, Mapping</code></li><li tabindex="-1" data-why="Registros são dados simples que qualquer banco consegue gravar." value="25"><code>from dataclasses import dataclass</code></li><li tabindex="-1" data-why="Protocol descreve o banco pelos métodos, não por uma classe mãe." value="28"><code>from typing import Protocol</code></li><li tabindex="-1" data-why="UUID é o formato padrão para ids que nunca podem se repetir." value="31"><code>from uuid import UUID</code></li><li tabindex="-1" data-why="As falhas com nome deste serviço." value="34"><code>from .errors import KeyReused, ScoreErased, ScoreNotFound</code></li><li tabindex="-1" data-why="O modelo vem de fora, então um teste pode usar um bem pequeno." value="37"><code>from .model import Model</code></li><li tabindex="-1" data-why="Noventa dias: tempo para uma reclamação, curto o bastante para limitar um vazamento." value="40"><code>RETENTION_SECONDS = 90 * 24 * 3600</code></li><li tabindex="-1" data-why="Duas casas: com seis, o escore sozinho devolve a renda (docs/adr/0007)." value="42"><code>SCORE_DECIMALS = 2</code></li><li tabindex="-1" data-why="É tudo o que o serviço lembra de um pedido; nenhum valor de entrada está aqui." value="46"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="É tudo o que o serviço lembra de um pedido; nenhum valor de entrada está aqui." value="47"><code>class Record:</code></li><li tabindex="-1" data-why="O dono; faz parte da chave de armazenamento, então outro cliente nem consegue procurar." value="51"><code>    client: str</code></li><li tabindex="-1" data-why="Id público do escore." value="53"><code>    id: str</code></li><li tabindex="-1" data-why="Quando foi criado, em segundos desde 1970." value="55"><code>    created_at: int</code></li><li tabindex="-1" data-why="Quando deixa de ser visível." value="57"><code>    expires_at: int</code></li><li tabindex="-1" data-why="Prova de que a repetição traz as mesmas entradas; vazia depois de apagar." value="59"><code>    fingerprint: str = &quot;&quot;</code></li><li tabindex="-1" data-why="Probabilidade arredondada; None significa apagado." value="61"><code>    score: float | None = None</code></li><li tabindex="-1" data-why="Os pesos que produziram o escore." value="63"><code>    model_version: str = &quot;&quot;</code></li><li tabindex="-1" data-why="Nomes dos fatores que elevaram o risco, do mais forte ao mais fraco." value="65"><code>    reasons: tuple[str, ...] = ()</code></li><li tabindex="-1" data-why="HMAC é um hash com chave. As regras só o chamam, então a chave pode ficar em um arquivo ou dentro do AWS KMS." value="69"><code>type Mac = Callable[[bytes], bytes]</code></li><li tabindex="-1" data-why="A porta é a forma de que as regras precisam; o adaptador é o código que se encaixa nela." value="73"><code>class ScoreStore(Protocol):</code></li><li tabindex="-1" data-why="Um passo atômico: &quot;olhar e depois gravar&quot; deixaria duas repetições gravarem." value="77"><code>    def put_if_free(self, record: Record, now: int) -&gt; Record | None:</code></li><li tabindex="-1" data-why="Um protocolo não tem corpo; os adaptadores têm." value="80"><code>        ...</code></li><li tabindex="-1" data-why="O cliente faz parte da pergunta, então ninguém esquece de conferir o dono." value="83"><code>    def get(self, client: str, score_id: str) -&gt; Record | None:</code></li><li tabindex="-1" data-why="Um protocolo não tem corpo; os adaptadores têm." value="86"><code>        ...</code></li><li tabindex="-1" data-why="Apagar deixa um registro vazio, que a repetição tardia encontra." value="89"><code>    def erase(self, client: str, score_id: str) -&gt; None:</code></li><li tabindex="-1" data-why="Um protocolo não tem corpo; os adaptadores têm." value="92"><code>        ...</code></li><li tabindex="-1" data-why="A classe guarda o que não muda entre um pedido e outro." value="96"><code>class ScoringService:</code></li><li tabindex="-1" data-why="Tudo o que é externo entra por aqui, então os testes não precisam de remendos." value="100"><code>    def __init__(self, model: Model, store: ScoreStore, mac: Mac, clock: Callable[[], float]) -&gt; None:</code></li><li tabindex="-1" data-why="Os pesos e as regras de entrada." value="103"><code>        self.model = model</code></li><li tabindex="-1" data-why="Privado, porque só as regras podem falar com o banco." value="105"><code>        self._store = store</code></li><li tabindex="-1" data-why="O hash com chave; as regras nunca veem a chave." value="107"><code>        self._mac = mac</code></li><li tabindex="-1" data-why="O relógio é uma função, então um teste pode pular 90 dias." value="109"><code>        self._clock = clock</code></li><li tabindex="-1" data-why="Um hash com chave serve a dois fins, separados pelo primeiro item da lista." value="112"><code>    def _sign(self, *parts: object) -&gt; bytes:</code></li><li tabindex="-1" data-why="Uma lista JSON preserva a fronteira entre as partes: [&quot;ab&quot;,&quot;c&quot;] é diferente de [&quot;a&quot;,&quot;bc&quot;]." value="115"><code>        text = json.dumps(parts, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;))</code></li><li tabindex="-1" data-why="As mesmas partes sempre dão os mesmos 32 bytes." value="117"><code>        return self._mac(text.encode())</code></li><li tabindex="-1" data-why="O caso de uso principal." value="120"><code>    def create(self, client: str, key: UUID, inputs: object) -&gt; tuple[Record, bool]:</code></li><li tabindex="-1" data-why="Entradas ruins param aqui, antes de qualquer gravação." value="123"><code>        values = self.model.validate(inputs)</code></li><li tabindex="-1" data-why="O cliente entra no hash, então dois clientes com a mesma chave recebem dois ids." value="125"><code>        score_id = str(UUID(bytes=self._sign(&quot;id&quot;, client, str(key))[:16], version=4))</code></li><li tabindex="-1" data-why="Uma só leitura do relógio, para as duas datas concordarem." value="127"><code>        now = int(self._clock())</code></li><li tabindex="-1" data-why="O registro está completo antes de o banco vê-lo." value="129"><code>        fresh = Record(</code></li><li tabindex="-1" data-why="O dono do escore." value="131"><code>            client=client,</code></li><li tabindex="-1" data-why="A mesma chave dá o mesmo id, e é assim que se percebe uma repetição." value="133"><code>            id=score_id,</code></li><li tabindex="-1" data-why="O início dos 90 dias." value="135"><code>            created_at=now,</code></li><li tabindex="-1" data-why="O fim dos 90 dias." value="137"><code>            expires_at=now + RETENTION_SECONDS,</code></li><li tabindex="-1" data-why="As entradas nunca são gravadas, só este hash com chave." value="139"><code>            fingerprint=self._sign(&quot;inputs&quot;, client, values).hex(),</code></li><li tabindex="-1" data-why="Arredondado antes de gravar, então o valor exato não existe em lugar nenhum." value="141"><code>            score=round(self.model.score(values), SCORE_DECIMALS),</code></li><li tabindex="-1" data-why="Necessário para explicar o escore depois da próxima versão." value="143"><code>            model_version=self.model.version,</code></li><li tabindex="-1" data-why="Só os nomes, pelo mesmo motivo do arredondamento." value="145"><code>            reasons=self.model.reasons(values),</code></li><li tabindex="-1" data-why="O banco decide em um único passo se este id está livre." value="148"><code>        existing = self._store.put_if_free(fresh, now)</code></li><li tabindex="-1" data-why="Não havia nada: este é o primeiro pedido." value="150"><code>        if existing is None:</code></li><li tabindex="-1" data-why="False significa &quot;não é repetição&quot;." value="152"><code>            return fresh, False</code></li><li tabindex="-1" data-why="Um escore apagado continua apagado, mesmo quando chega uma repetição atrasada." value="154"><code>        if existing.score is None:</code></li><li tabindex="-1" data-why="O cliente recebe uma resposta clara em vez de um escore novo." value="156"><code>            raise ScoreErased(&quot;this score was erased; use a new key for a new score&quot;)</code></li><li tabindex="-1" data-why="compare_digest leva o mesmo tempo para qualquer diferença, então a demora não revela nada." value="158"><code>        if not hmac.compare_digest(existing.fingerprint, fresh.fingerprint):</code></li><li tabindex="-1" data-why="O primeiro escore é mantido; o cliente precisa corrigir a chave dele." value="160"><code>            raise KeyReused(&quot;this idempotency-key was already used with other features&quot;)</code></li><li tabindex="-1" data-why="True significa &quot;você já viu esta resposta&quot;." value="162"><code>        return existing, True</code></li><li tabindex="-1" data-why="Ler nunca muda nada." value="165"><code>    def read(self, client: str, score_id: str) -&gt; Record:</code></li><li tabindex="-1" data-why="O banco responde só para este cliente." value="168"><code>        record = self._store.get(client, score_id)</code></li><li tabindex="-1" data-why="Os bancos apagam linhas vencidas com atraso (o DynamoDB pode levar dias), então a data é conferida aqui." value="170"><code>        if record is None or record.score is None or record.expires_at &lt;= self._clock():</code></li><li tabindex="-1" data-why="Uma só mensagem para inexistente, vencido, apagado e &quot;pertence a outra pessoa&quot;." value="172"><code>            raise ScoreNotFound(&quot;score not found&quot;)</code></li><li tabindex="-1" data-why="Visível e pertence a quem chamou." value="174"><code>        return record</code></li><li tabindex="-1" data-why="Apagar duas vezes não é problema: o que o cliente quer já é verdade." value="177"><code>    def erase(self, client: str, score_id: str) -&gt; None:</code></li><li tabindex="-1" data-why="O cliente faz parte da chave, então um id alheio não encontra nada." value="180"><code>        self._store.erase(client, score_id)</code></li><li tabindex="-1" data-why="A resposta é montada em um só lugar, então os dois adaptadores respondem igual." value="183"><code>    def public(self, record: Record) -&gt; Mapping[str, object]:</code></li><li tabindex="-1" data-why="A assinatura e o nome do cliente ficam aqui dentro." value="186"><code>        return {</code></li><li tabindex="-1" data-why="Necessário para ler ou apagar o escore depois." value="188"><code>            &quot;id&quot;: record.id,</code></li><li tabindex="-1" data-why="Probabilidade de atraso no pagamento, com duas casas." value="190"><code>            &quot;score&quot;: record.score,</code></li><li tabindex="-1" data-why="Frases que uma pessoa consegue ler." value="192"><code>            &quot;reasons&quot;: self.model.explain(record.reasons),</code></li><li tabindex="-1" data-why="Quais pesos foram usados." value="194"><code>            &quot;model_version&quot;: record.model_version,</code></li><li tabindex="-1" data-why="As datas deixam o cliente planejar o próprio armazenamento." value="196"><code>            &quot;created_at&quot;: record.created_at,</code></li><li tabindex="-1" data-why="Depois deste momento o id responde 404." value="198"><code>            &quot;expires_at&quot;: record.expires_at,</code></li></ol></details><details><summary>src/scoring_api/model.py</summary><ol class="code"><li tabindex="-1" data-why="O arquivo do modelo é JSON simples: dá para ler em uma revisão e não executa código." value="13"><code>import json</code></li><li tabindex="-1" data-why="exp transforma a soma ponderada em probabilidade." value="16"><code>import math</code></li><li tabindex="-1" data-why="Mapping aceita qualquer entrada parecida com dicionário, sem permitir mudanças nela." value="19"><code>from collections.abc import Mapping</code></li><li tabindex="-1" data-why="Registros congelados impedem que os pesos mudem com o serviço no ar." value="22"><code>from dataclasses import dataclass</code></li><li tabindex="-1" data-why="Path acha o arquivo ao lado deste módulo, onde quer que o pacote esteja instalado." value="25"><code>from pathlib import Path</code></li><li tabindex="-1" data-why="Entradas ruins são relatadas com o erro nomeado deste projeto." value="28"><code>from .errors import InvalidInput</code></li><li tabindex="-1" data-why="O modelo viaja dentro do pacote, então código e pesos são sempre publicados juntos." value="31"><code>MODEL_FILE = Path(__file__).with_name(&quot;model.json&quot;)</code></li><li tabindex="-1" data-why="frozen=True: um peso que muda durante a execução tornaria o escore impossível de explicar." value="35"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="frozen=True: um peso que muda durante a execução tornaria o escore impossível de explicar." value="36"><code>class Feature:</code></li><li tabindex="-1" data-why="O nome usado no pedido; a ordem nunca importa." value="40"><code>    name: str</code></li><li tabindex="-1" data-why="Média nos dados de treino; subtraí-la faz o &quot;cliente médio&quot; valer zero." value="42"><code>    mean: float</code></li><li tabindex="-1" data-why="Desvio padrão (a distância usual da média) nos dados de treino." value="44"><code>    scale: float</code></li><li tabindex="-1" data-why="Efeito de um desvio padrão sobre o risco; positivo aumenta o risco." value="46"><code>    weight: float</code></li><li tabindex="-1" data-why="Menor valor aceito; abaixo dele o modelo nunca viu dados." value="48"><code>    minimum: float</code></li><li tabindex="-1" data-why="Maior valor aceito, pelo mesmo motivo." value="50"><code>    maximum: float</code></li><li tabindex="-1" data-why="Frase mostrada quando esta entrada aumenta o risco." value="52"><code>    reason: str</code></li><li tabindex="-1" data-why="O modelo inteiro é um valor que pode ser passado adiante e comparado." value="56"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="O modelo inteiro é um valor que pode ser passado adiante e comparado." value="57"><code>class Model:</code></li><li tabindex="-1" data-why="Gravada com cada escore, para explicar um escore antigo com os pesos certos." value="61"><code>    version: str</code></li><li tabindex="-1" data-why="A soma para um cliente que está na média em tudo." value="63"><code>    intercept: float</code></li><li tabindex="-1" data-why="Entradas na ordem dos dados de treino." value="65"><code>    features: tuple[Feature, ...]</code></li><li tabindex="-1" data-why="Um método de classe, porque carregar cria o objeto." value="68"><code>    @classmethod</code></li><li tabindex="-1" data-why="Um método de classe, porque carregar cria o objeto." value="69"><code>    def load(cls, path: Path = MODEL_FILE) -&gt; &quot;Model&quot;:</code></li><li tabindex="-1" data-why="UTF-8 é dito por extenso porque o Windows suporia outra codificação." value="72"><code>        raw = json.loads(path.read_text(encoding=&quot;utf-8&quot;))</code></li><li tabindex="-1" data-why="Um campo a mais ou a menos falha aqui, na partida, e não diante de um cliente." value="74"><code>        features = tuple(Feature(**item) for item in raw[&quot;features&quot;])</code></li><li tabindex="-1" data-why="As métricas no arquivo são para pessoas e não entram no cálculo." value="76"><code>        return cls(raw[&quot;version&quot;], raw[&quot;intercept&quot;], features)</code></li><li tabindex="-1" data-why="As entradas vêm de fora, então nada nelas é confiável." value="79"><code>    def validate(self, inputs: object) -&gt; dict[str, float]:</code></li><li tabindex="-1" data-why="Uma lista na ordem errada daria um escore errado sem erro, então só nomes são aceitos." value="82"><code>        if not isinstance(inputs, Mapping):</code></li><li tabindex="-1" data-why="A mensagem diz o que enviar." value="84"><code>            raise InvalidInput(&quot;&#x27;features&#x27; must be an object with named values&quot;)</code></li><li tabindex="-1" data-why="Os nomes de que o modelo precisa." value="86"><code>        expected = {feature.name for feature in self.features}</code></li><li tabindex="-1" data-why="Não dá para adivinhar um nome que falta; um nome a mais pode ser dado sensível enviado por engano." value="88"><code>        if set(inputs) != expected:</code></li><li tabindex="-1" data-why="Nomes em ordem alfabética deixam a mensagem igual em toda execução." value="90"><code>            missing, extra = sorted(expected - set(inputs)), sorted(map(str, set(inputs) - expected))</code></li><li tabindex="-1" data-why="Só os nomes são repetidos, nunca os valores, porque mensagens acabam em logs." value="92"><code>            raise InvalidInput(f&quot;missing features {missing}, unknown features {extra[:5]}&quot;)</code></li><li tabindex="-1" data-why="Depois cada valor é conferido sozinho." value="94"><code>        return {feature.name: self._number(feature, inputs[feature.name]) for feature in self.features}</code></li><li tabindex="-1" data-why="Um valor, um conjunto de regras; estático porque não precisa dos pesos." value="97"><code>    @staticmethod</code></li><li tabindex="-1" data-why="Um valor, um conjunto de regras; estático porque não precisa dos pesos." value="98"><code>    def _number(feature: Feature, value: object) -&gt; float:</code></li><li tabindex="-1" data-why="O Python conta True como o número 1, então booleanos são recusados primeiro." value="101"><code>        if isinstance(value, bool) or not isinstance(value, int | float):</code></li><li tabindex="-1" data-why="&quot;0.3&quot; como texto também é recusado: conversão silenciosa esconde erros do cliente." value="103"><code>            raise InvalidInput(f&quot;&#x27;{feature.name}&#x27; must be a number&quot;)</code></li><li tabindex="-1" data-why="NaN (não é um número) falha em toda comparação, então esta linha também o recusa." value="105"><code>        if not feature.minimum &lt;= value &lt;= feature.maximum:</code></li><li tabindex="-1" data-why="A faixa aceita é pública, então pode entrar na mensagem." value="107"><code>            raise InvalidInput(f&quot;&#x27;{feature.name}&#x27; must be between {feature.minimum:g} and {feature.maximum:g}&quot;)</code></li><li tabindex="-1" data-why="Somar 0.0 transforma -0.0 em 0.0, então entradas iguais sempre têm assinaturas iguais." value="109"><code>        return float(value) + 0.0</code></li><li tabindex="-1" data-why="O efeito de cada entrada é usado duas vezes: no escore e nos motivos." value="112"><code>    def _effects(self, values: Mapping[str, float]) -&gt; dict[str, float]:</code></li><li tabindex="-1" data-why="Primeiro a escala, depois o peso: foi o que o código de treino também fez." value="115"><code>        return {f.name: f.weight * (values[f.name] - f.mean) / f.scale for f in self.features}</code></li><li tabindex="-1" data-why="O escore é uma probabilidade, então pode ser comparado com um limite definido pelo negócio." value="118"><code>    def score(self, values: Mapping[str, float]) -&gt; float:</code></li><li tabindex="-1" data-why="A soma parte do cliente médio." value="121"><code>        total = self.intercept + sum(self._effects(values).values())</code></li><li tabindex="-1" data-why="A função logística espreme qualquer número na faixa de 0 a 1." value="123"><code>        return 1 / (1 + math.exp(-total))</code></li><li tabindex="-1" data-why="Quem é recusado tem direito a um motivo, e um modelo linear consegue dar o verdadeiro." value="126"><code>    def reasons(self, values: Mapping[str, float]) -&gt; tuple[str, ...]:</code></li><li tabindex="-1" data-why="O tamanho do efeito revelaria a própria entrada, então só os nomes saem deste método." value="129"><code>        raised = {name: effect for name, effect in self._effects(values).items() if effect &gt; 0}</code></li><li tabindex="-1" data-why="Efeitos iguais são ordenados pelo nome, então a resposta nunca depende do acaso." value="131"><code>        return tuple(sorted(raised, key=lambda name: (-raised[name], name)))</code></li><li tabindex="-1" data-why="As frases ficam no arquivo do modelo, ao lado dos pesos que explicam." value="134"><code>    def explain(self, names: tuple[str, ...]) -&gt; list[dict[str, str]]:</code></li><li tabindex="-1" data-why="Um índice rápido por nome." value="137"><code>        texts = {feature.name: feature.reason for feature in self.features}</code></li><li tabindex="-1" data-why="Um nome de um modelo antigo pode não existir mais, então o próprio nome serve de reserva." value="139"><code>        return [{&quot;feature&quot;: name, &quot;reason&quot;: texts.get(name, name)} for name in names]</code></li></ol></details><details><summary>src/scoring_api/http_rules.py</summary><ol class="code"><li tabindex="-1" data-why="JSON é o formato de pedidos e respostas." value="13"><code>import json</code></li><li tabindex="-1" data-why="Os logs vão para a saída padrão, onde o notebook e o Lambda os recolhem." value="16"><code>import logging</code></li><li tabindex="-1" data-why="perf_counter mede durações e nunca salta com o relógio de parede." value="19"><code>import time</code></li><li tabindex="-1" data-why="Mapping promete que os cabeçalhos são apenas lidos." value="22"><code>from collections.abc import Mapping</code></li><li tabindex="-1" data-why="A resposta é dado simples, então cada adaptador consegue traduzi-la." value="25"><code>from dataclasses import dataclass, field</code></li><li tabindex="-1" data-why="HTTPStatus dá o nome oficial de cada código." value="28"><code>from http import HTTPStatus</code></li><li tabindex="-1" data-why="UUID também confere o formato de chaves e ids." value="31"><code>from uuid import UUID</code></li><li tabindex="-1" data-why="As falhas com nome e o que o cliente deve fazer com elas." value="34"><code>from .errors import InvalidInput, KeyReused, ScoreErased, ScoreNotFound, ScoringError</code></li><li tabindex="-1" data-why="As regras por trás das rotas." value="37"><code>from .service import ScoringService</code></li><li tabindex="-1" data-why="Um logger com nome fixo, para quem opera poder filtrar." value="40"><code>log = logging.getLogger(&quot;scoring&quot;)</code></li><li tabindex="-1" data-why="Um pedido válido tem menos de 200 bytes; 8 KiB barram cedo uma enxurrada de dados." value="42"><code>MAX_BODY_BYTES = 8 * 1024</code></li><li tabindex="-1" data-why="O único lugar onde falhas viram números." value="44"><code>STATUS: dict[type[ScoringError], int] = {</code></li><li tabindex="-1" data-why="O cliente consegue consertar o pedido." value="46"><code>    InvalidInput: 400,</code></li><li tabindex="-1" data-why="Inexistente, vencido ou de outra pessoa." value="48"><code>    ScoreNotFound: 404,</code></li><li tabindex="-1" data-why="A chave já tem outro significado." value="50"><code>    KeyReused: 409,</code></li><li tabindex="-1" data-why="Existiu e não vai voltar." value="52"><code>    ScoreErased: 410,</code></li><li tabindex="-1" data-why="Congelada, porque uma resposta não pode mudar depois de registrada no log." value="57"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="Congelada, porque uma resposta não pode mudar depois de registrada no log." value="58"><code>class Reply:</code></li><li tabindex="-1" data-why="O código de status diz ao cliente o que fazer em seguida." value="62"><code>    status: int</code></li><li tabindex="-1" data-why="Conteúdo para o cliente; None significa corpo vazio." value="64"><code>    body: Mapping[str, object] | None = None</code></li><li tabindex="-1" data-why="Cabeçalhos extras além do tipo de conteúdo." value="66"><code>    headers: Mapping[str, str] = field(default_factory=dict)</code></li><li tabindex="-1" data-why="O tipo de mídia depende do tipo de resposta." value="69"><code>    @property</code></li><li tabindex="-1" data-why="O tipo de mídia depende do tipo de resposta." value="70"><code>    def media_type(self) -&gt; str:</code></li><li tabindex="-1" data-why="A RFC 9457 define um único formato de erro para APIs HTTP." value="73"><code>        return &quot;application/problem+json&quot; if self.status &gt;= 400 else &quot;application/json&quot;</code></li><li tabindex="-1" data-why="Os dois adaptadores precisam do mesmo texto." value="76"><code>    def text(self) -&gt; str:</code></li><li tabindex="-1" data-why="Um corpo vazio é um texto vazio, não a palavra &quot;null&quot;." value="79"><code>        return &quot;&quot; if self.body is None else json.dumps(self.body, separators=(&quot;,&quot;, &quot;:&quot;))</code></li><li tabindex="-1" data-why="Os erros têm uma só forma, então o cliente precisa de um só trecho de código para lê-los." value="83"><code>def _problem(status: int, detail: str) -&gt; Reply:</code></li><li tabindex="-1" data-why="O título é a frase padrão; o detalhe é nosso." value="86"><code>    return Reply(status, {&quot;title&quot;: HTTPStatus(status).phrase, &quot;status&quot;: status, &quot;detail&quot;: detail})</code></li><li tabindex="-1" data-why="json.loads ficaria com o último de dois nomes iguais e descartaria o primeiro em silêncio." value="90"><code>def _unique(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:</code></li><li tabindex="-1" data-why="Aqui os pares posteriores sobrescrevem os anteriores." value="93"><code>    result = dict(pairs)</code></li><li tabindex="-1" data-why="Um resultado mais curto significa que algo foi sobrescrito." value="95"><code>    if len(result) != len(pairs):</code></li><li tabindex="-1" data-why="Dois valores para uma entrada: ninguém sabe qual era o pretendido." value="97"><code>        raise InvalidInput(&quot;a name appears twice in the body&quot;)</code></li><li tabindex="-1" data-why="Todos os nomes eram únicos." value="99"><code>    return result</code></li><li tabindex="-1" data-why="O corpo é texto de um estranho até esta função terminar de ler." value="103"><code>def _features(body: bytes) -&gt; object:</code></li><li tabindex="-1" data-why="Várias falhas diferentes podem sair de uma só linha de leitura." value="106"><code>    try:</code></li><li tabindex="-1" data-why="A função vê cada objeto, inclusive os aninhados." value="108"><code>        payload = json.loads(body, object_pairs_hook=_unique)</code></li><li tabindex="-1" data-why="ValueError cobre JSON ruim, UTF-8 ruim e números com milhares de dígitos." value="110"><code>    except (ValueError, RecursionError) as error:</code></li><li tabindex="-1" data-why="O erro original continua anexado para o log." value="112"><code>        raise InvalidInput(&quot;the body is not valid JSON&quot;) from error</code></li><li tabindex="-1" data-why="Uma lista ou um número é JSON válido, mas não é um pedido." value="114"><code>    if not isinstance(payload, dict):</code></li><li tabindex="-1" data-why="A mensagem diz qual forma era esperada." value="116"><code>        raise InvalidInput(&quot;the body must be an object&quot;)</code></li><li tabindex="-1" data-why="Um campo ausente vira None, que o modelo recusa com uma mensagem clara." value="118"><code>    return payload.get(&quot;features&quot;)</code></li><li tabindex="-1" data-why="A chave vem do cliente, então o formato é conferido aqui." value="122"><code>def _key(text: str | None) -&gt; UUID:</code></li><li tabindex="-1" data-why="Um valor ausente e um valor ruim pedem o mesmo conserto." value="125"><code>    try:</code></li><li tabindex="-1" data-why="UUID() aceita 32 dígitos hexadecimais, com ou sem traços." value="127"><code>        return UUID(text or &quot;&quot;)</code></li><li tabindex="-1" data-why="A biblioteca lança ValueError para qualquer outro texto." value="129"><code>    except ValueError as error:</code></li><li tabindex="-1" data-why="Um contador como &quot;1&quot; se repete cedo ou tarde; um UUID aleatório, não." value="131"><code>        raise InvalidInput(&quot;the idempotency-key header must be a UUID, new for each decision&quot;) from error</code></li><li tabindex="-1" data-why="As rotas: três verbos sobre um só tipo de coisa." value="135"><code>def _route(service: ScoringService, method: str, path: str, client: str, key: str | None, body: bytes) -&gt; Reply:</code></li><li tabindex="-1" data-why="&quot;/scores/abc&quot; vira [&quot;scores&quot;, &quot;abc&quot;]." value="138"><code>    parts = path.strip(&quot;/&quot;).split(&quot;/&quot;)</code></li><li tabindex="-1" data-why="Cria um escore." value="140"><code>    if (method, parts) == (&quot;POST&quot;, [&quot;scores&quot;]):</code></li><li tabindex="-1" data-why="A chave é obrigatória: sem ela, uma repetição criaria uma segunda decisão." value="142"><code>        record, repeated = service.create(client, _key(key), _features(body))</code></li><li tabindex="-1" data-why="O cabeçalho mostra ao cliente que foi uma repetição; o corpo é o mesmo." value="144"><code>        return Reply(201, service.public(record), {&quot;idempotency-replayed&quot;: str(repeated).lower()})</code></li><li tabindex="-1" data-why="As outras duas rotas precisam de um id." value="146"><code>    if len(parts) == 2 and parts[0] == &quot;scores&quot; and method in (&quot;GET&quot;, &quot;DELETE&quot;):</code></li><li tabindex="-1" data-why="Um id em outro formato não pode existir, então simplesmente não é encontrado." value="148"><code>        try:</code></li><li tabindex="-1" data-why="str() dá a única grafia usada no banco." value="150"><code>            score_id = str(UUID(parts[1]))</code></li><li tabindex="-1" data-why="O texto não era um UUID." value="152"><code>        except ValueError as error:</code></li><li tabindex="-1" data-why="A mesma resposta de um id desconhecido." value="154"><code>            raise ScoreNotFound(&quot;score not found&quot;) from error</code></li><li tabindex="-1" data-why="Lê um escore." value="156"><code>        if method == &quot;GET&quot;:</code></li><li tabindex="-1" data-why="O serviço confere o dono e a validade." value="158"><code>            return Reply(200, service.public(service.read(client, score_id)))</code></li><li tabindex="-1" data-why="Apaga um escore." value="160"><code>        service.erase(client, score_id)</code></li><li tabindex="-1" data-why="204 não tem corpo; é igual para um id conhecido e um desconhecido." value="162"><code>        return Reply(204)</code></li><li tabindex="-1" data-why="Não existe rota que lista escores, de propósito (docs/adr/0004)." value="164"><code>    return _problem(404, &quot;route not found&quot;)</code></li><li tabindex="-1" data-why="A única função que os adaptadores chamam." value="168"><code>def respond(</code></li><li tabindex="-1" data-why="As regras, já ligadas a um banco." value="170"><code>    service: ScoringService,</code></li><li tabindex="-1" data-why="O verbo HTTP em maiúsculas." value="172"><code>    method: str,</code></li><li tabindex="-1" data-why="O caminho sem a parte da consulta." value="174"><code>    path: str,</code></li><li tabindex="-1" data-why="Quem chamou, já autenticado, ou None quando ninguém foi reconhecido." value="176"><code>    client: str | None,</code></li><li tabindex="-1" data-why="O valor do cabeçalho idempotency-key, ou None." value="178"><code>    key: str | None,</code></li><li tabindex="-1" data-why="Os bytes crus do corpo do pedido." value="180"><code>    body: bytes,</code></li><li tabindex="-1" data-why="Mede o pedido inteiro." value="184"><code>    started = time.perf_counter()</code></li><li tabindex="-1" data-why="Toda falha precisa terminar em resposta, nunca em conexão quebrada." value="186"><code>    try:</code></li><li tabindex="-1" data-why="Quem é desconhecido não descobre mais nada." value="188"><code>        if client is None:</code></li><li tabindex="-1" data-why="O adaptador não conseguiu provar quem está chamando." value="190"><code>            reply = _problem(401, &quot;send a valid client key&quot;)</code></li><li tabindex="-1" data-why="O tamanho é conferido antes da leitura, porque ler é o que custa." value="192"><code>        elif len(body) &gt; MAX_BODY_BYTES:</code></li><li tabindex="-1" data-why="O limite faz parte da mensagem." value="194"><code>            reply = _problem(413, f&quot;the body may have at most {MAX_BODY_BYTES} bytes&quot;)</code></li><li tabindex="-1" data-why="O caso normal." value="196"><code>        else:</code></li><li tabindex="-1" data-why="Acha a rota e a executa." value="198"><code>            reply = _route(service, method, path, client, key, body)</code></li><li tabindex="-1" data-why="Falhas esperadas têm um status na tabela." value="200"><code>    except ScoringError as error:</code></li><li tabindex="-1" data-why="Nossas mensagens trazem nomes e limites, nunca valores de entrada." value="202"><code>        reply = _problem(STATUS[type(error)], str(error))</code></li><li tabindex="-1" data-why="Qualquer outra coisa é culpa nossa; a rede larga só cabe nesta borda externa." value="204"><code>    except Exception:</code></li><li tabindex="-1" data-why="O rastro do erro é para nós, não para o cliente." value="206"><code>        log.exception(&quot;unhandled error&quot;)</code></li><li tabindex="-1" data-why="Nenhum detalhe sai do serviço." value="208"><code>        reply = _problem(500, &quot;internal error&quot;)</code></li><li tabindex="-1" data-why="Milissegundos com uma casa bastam para notar um pedido lento." value="210"><code>    elapsed = round((time.perf_counter() - started) * 1000, 1)</code></li><li tabindex="-1" data-why="O caminho traria o id do escore, então só a primeira parte vai para o log." value="212"><code>    known = path.strip(&quot;/&quot;).split(&quot;/&quot;)[0] == &quot;scores&quot;</code></li><li tabindex="-1" data-why="Um caminho desconhecido é texto de um estranho, então também não é repetido." value="214"><code>    route = f&quot;{method} /scores&quot; if known else &quot;other&quot;</code></li><li tabindex="-1" data-why="Uma linha JSON por pedido; entradas e escores nunca aparecem nela." value="216"><code>    line = {&quot;route&quot;: route, &quot;status&quot;: reply.status, &quot;ms&quot;: elapsed, &quot;model&quot;: service.model.version}</code></li><li tabindex="-1" data-why="Ferramentas de log leem JSON sem regras extras." value="218"><code>    log.info(json.dumps(line))</code></li><li tabindex="-1" data-why="Entrega a resposta ao adaptador." value="220"><code>    return reply</code></li></ol></details><details><summary>src/scoring_api/store_sqlite.py</summary><ol class="code"><li tabindex="-1" data-why="Os motivos são uma lista curta, gravada como texto JSON." value="12"><code>import json</code></li><li tabindex="-1" data-why="O driver faz parte do Python, então nada precisa ser instalado." value="15"><code>import sqlite3</code></li><li tabindex="-1" data-why="Um gerenciador de contexto fecha a conexão mesmo quando uma consulta falha." value="18"><code>from collections.abc import Iterator</code></li><li tabindex="-1" data-why="contextmanager transforma a função abaixo em um bloco `with`." value="21"><code>from contextlib import contextmanager</code></li><li tabindex="-1" data-why="Path aceita caminhos de Windows e de Unix." value="24"><code>from pathlib import Path</code></li><li tabindex="-1" data-why="O registro que circula entre regras e bancos." value="27"><code>from .service import Record</code></li><li tabindex="-1" data-why="A tabela é criada no primeiro uso, então não há passo de instalação separado." value="30"><code>SCHEMA = &quot;&quot;&quot;</code></li><li tabindex="-1" data-why="Um só comando decide e grava, então duas repetições não podem vencer juntas." value="47"><code>INSERT = &quot;&quot;&quot;</code></li><li tabindex="-1" data-why="O nome da classe diz qual banco está atrás da porta." value="59"><code>class SqliteStore:</code></li><li tabindex="-1" data-why="O arquivo pode estar em uma pasta que ainda não existe." value="63"><code>    def __init__(self, path: Path) -&gt; None:</code></li><li tabindex="-1" data-why="Guarda o caminho; as conexões são abertas a cada operação." value="66"><code>        self._path = path</code></li><li tabindex="-1" data-why="Na primeira execução não há pasta de dados." value="68"><code>        path.parent.mkdir(parents=True, exist_ok=True)</code></li><li tabindex="-1" data-why="Cria a tabela dentro de uma conexão normal." value="70"><code>        with self._connect() as connection:</code></li><li tabindex="-1" data-why="WAL deixa os leitores seguirem enquanto um pedido grava." value="72"><code>            connection.execute(&quot;PRAGMA journal_mode = WAL&quot;)</code></li><li tabindex="-1" data-why="Vários comandos de uma vez pedem executescript." value="74"><code>            connection.executescript(SCHEMA)</code></li><li tabindex="-1" data-why="Uma conexão por operação é simples e segura com threads; o SQLite abre em microssegundos." value="77"><code>    @contextmanager</code></li><li tabindex="-1" data-why="Uma conexão por operação é simples e segura com threads; o SQLite abre em microssegundos." value="78"><code>    def _connect(self) -&gt; Iterator[sqlite3.Connection]:</code></li><li tabindex="-1" data-why="Dez segundos de paciência quando outro pedido está gravando." value="81"><code>        connection = sqlite3.connect(self._path, timeout=10)</code></li><li tabindex="-1" data-why="Linhas com nomes livram o código da ordem das colunas." value="83"><code>        connection.row_factory = sqlite3.Row</code></li><li tabindex="-1" data-why="finally roda mesmo quando a consulta falha." value="85"><code>        try:</code></li><li tabindex="-1" data-why="A conexão como contexto cuida da transação, não do fechamento." value="87"><code>            with connection:</code></li><li tabindex="-1" data-why="Quem chamou executa os comandos aqui." value="89"><code>                yield connection</code></li><li tabindex="-1" data-why="Sem isto, o Windows não conseguiria apagar o arquivo depois." value="91"><code>        finally:</code></li><li tabindex="-1" data-why="Devolve o identificador do arquivo." value="93"><code>            connection.close()</code></li><li tabindex="-1" data-why="O coração das repetições seguras." value="96"><code>    def put_if_free(self, record: Record, now: int) -&gt; Record | None:</code></li><li tabindex="-1" data-why="Valores nomeados separam SQL de dados, o que também impede injeção de SQL." value="99"><code>        values = {**vars(record), &quot;reasons&quot;: json.dumps(record.reasons), &quot;now&quot;: now}</code></li><li tabindex="-1" data-why="Os dois comandos dividem uma transação." value="101"><code>        with self._connect() as connection:</code></li><li tabindex="-1" data-why="Pega a trava de escrita primeiro, para nada mudar entre os dois comandos." value="103"><code>            connection.execute(&quot;BEGIN IMMEDIATE&quot;)</code></li><li tabindex="-1" data-why="Uma linha alterada significa que este pedido venceu." value="105"><code>            if connection.execute(INSERT, values).rowcount == 1:</code></li><li tabindex="-1" data-why="O SQLite não tem vencimento automático, então cada escore novo varre os mortos." value="107"><code>                connection.execute(&quot;DELETE FROM scores WHERE expires_at &lt;= ?&quot;, (now,))</code></li><li tabindex="-1" data-why="None é o sinal de &quot;estava livre&quot;." value="109"><code>                return None</code></li><li tabindex="-1" data-why="Alguém chegou primeiro; lê essa linha sob a mesma trava." value="111"><code>            return self._read(connection, record.client, record.id)</code></li><li tabindex="-1" data-why="Usado por put_if_free e por get." value="114"><code>    @staticmethod</code></li><li tabindex="-1" data-why="Usado por put_if_free e por get." value="115"><code>    def _read(connection: sqlite3.Connection, client: str, score_id: str) -&gt; Record | None:</code></li><li tabindex="-1" data-why="As duas partes da chave são obrigatórias, então não dá para pular o dono." value="118"><code>        query = &quot;SELECT * FROM scores WHERE client = ? AND id = ?&quot;</code></li><li tabindex="-1" data-why="No máximo uma linha pode casar com uma chave primária." value="120"><code>        row = connection.execute(query, (client, score_id)).fetchone()</code></li><li tabindex="-1" data-why="Sem linha, sem registro." value="122"><code>        if row is None:</code></li><li tabindex="-1" data-why="As regras decidem o que significa um registro ausente." value="124"><code>            return None</code></li><li tabindex="-1" data-why="A lista volta do JSON como tupla, igual a um registro novo." value="126"><code>        return Record(**{**dict(row), &quot;reasons&quot;: tuple(json.loads(row[&quot;reasons&quot;]))})</code></li><li tabindex="-1" data-why="Uma leitura simples não precisa da trava de escrita." value="129"><code>    def get(self, client: str, score_id: str) -&gt; Record | None:</code></li><li tabindex="-1" data-why="A conexão fecha no fim do bloco." value="132"><code>        with self._connect() as connection:</code></li><li tabindex="-1" data-why="O mesmo leitor de cima." value="134"><code>            return self._read(connection, client, score_id)</code></li><li tabindex="-1" data-why="A linha fica, sem nada sobre a pessoa." value="137"><code>    def erase(self, client: str, score_id: str) -&gt; None:</code></li><li tabindex="-1" data-why="Valores vazios, porque as colunas são NOT NULL." value="140"><code>        query = &quot;UPDATE scores SET score = NULL, fingerprint = &#x27;&#x27;, reasons = &#x27;[]&#x27; WHERE client = ? AND id = ?&quot;</code></li><li tabindex="-1" data-why="Um id alheio ou desconhecido altera zero linhas, e tudo bem." value="142"><code>        with self._connect() as connection:</code></li><li tabindex="-1" data-why="Os valores são parâmetros, nunca parte do texto SQL." value="144"><code>            connection.execute(query, (client, score_id))</code></li></ol></details><details><summary>src/scoring_api/store_dynamo.py</summary><ol class="code"><li tabindex="-1" data-why="O DynamoDB recusa floats, então o escore viaja como número decimal." value="12"><code>from decimal import Decimal</code></li><li tabindex="-1" data-why="Any marca os valores do boto3, uma biblioteca sem tipos próprios." value="15"><code>from typing import Any</code></li><li tabindex="-1" data-why="O botocore lança este erro quando uma condição falha; ele vem junto com o boto3." value="18"><code>from botocore.exceptions import ClientError</code></li><li tabindex="-1" data-why="O registro que circula entre regras e bancos." value="21"><code>from .service import Record</code></li><li tabindex="-1" data-why="O nome da classe diz qual banco está atrás da porta." value="25"><code>class DynamoStore:</code></li><li tabindex="-1" data-why="O boto3 monta suas classes durante a execução e não tem tipos, então Any é o tipo honesto." value="29"><code>    def __init__(self, table: Any) -&gt; None:</code></li><li tabindex="-1" data-why="Quem chama escolhe a região e as credenciais." value="32"><code>        self._table = table</code></li><li tabindex="-1" data-why="Cliente e id formam uma só chave, então um id alheio não leva a nada e a carga se espalha pelas partições." value="35"><code>    @staticmethod</code></li><li tabindex="-1" data-why="Cliente e id formam uma só chave, então um id alheio não leva a nada e a carga se espalha pelas partições." value="36"><code>    def _key(client: str, score_id: str) -&gt; str:</code></li><li tabindex="-1" data-why="O id tem tamanho fixo no fim, então dois pares nunca dão o mesmo texto." value="39"><code>        return f&quot;{client}#{score_id}&quot;</code></li><li tabindex="-1" data-why="O coração das repetições seguras, em uma só chamada de rede." value="42"><code>    def put_if_free(self, record: Record, now: int) -&gt; Record | None:</code></li><li tabindex="-1" data-why="Copia os campos e acrescenta a chave." value="45"><code>        item = {**vars(record), &quot;pk&quot;: self._key(record.client, record.id), &quot;reasons&quot;: list(record.reasons)}</code></li><li tabindex="-1" data-why="str primeiro: Decimal(0.27) gravaria a longa fração binária." value="47"><code>        item[&quot;score&quot;] = Decimal(str(record.score))</code></li><li tabindex="-1" data-why="Aqui, uma condição recusada é uma resposta normal." value="49"><code>        try:</code></li><li tabindex="-1" data-why="A chamada que grava." value="51"><code>            self._table.put_item(</code></li><li tabindex="-1" data-why="O registro inteiro." value="53"><code>                Item=item,</code></li><li tabindex="-1" data-why="Livre significa ausente, ou morto e ainda não varrido pelo DynamoDB." value="55"><code>                ConditionExpression=&quot;attribute_not_exists(pk) OR expires_at &lt;= :now&quot;,</code></li><li tabindex="-1" data-why="O relógio do serviço, não o do banco." value="57"><code>                ExpressionAttributeValues={&quot;:now&quot;: now},</code></li><li tabindex="-1" data-why="Devolve o item existente junto com a recusa, então nenhuma segunda leitura disputa com o vencimento." value="59"><code>                ReturnValuesOnConditionCheckFailure=&quot;ALL_OLD&quot;,</code></li><li tabindex="-1" data-why="Toda falha da AWS chega com a mesma classe." value="62"><code>        except ClientError as error:</code></li><li tabindex="-1" data-why="Limite de uso ou falta de permissão não podem parecer uma repetição." value="64"><code>            if error.response[&quot;Error&quot;][&quot;Code&quot;] != &quot;ConditionalCheckFailedException&quot;:</code></li><li tabindex="-1" data-why="Deixa a camada HTTP responder 500 e registrar no log." value="66"><code>                raise</code></li><li tabindex="-1" data-why="A resposta usa o formato de baixo nível, por exemplo {&quot;S&quot;: &quot;text&quot;}." value="68"><code>            return self._record(self._plain(error.response[&quot;Item&quot;]))</code></li><li tabindex="-1" data-why="A gravação foi aceita, então o id estava livre." value="70"><code>        return None</code></li><li tabindex="-1" data-why="A interface de recursos converte tipos para nós, menos dentro dos erros." value="73"><code>    @staticmethod</code></li><li tabindex="-1" data-why="A interface de recursos converte tipos para nós, menos dentro dos erros." value="74"><code>    def _plain(item: dict[str, Any]) -&gt; dict[str, Any]:</code></li><li tabindex="-1" data-why="Importado aqui, porque só este caminho raro precisa dele." value="77"><code>        from boto3.dynamodb.types import TypeDeserializer</code></li><li tabindex="-1" data-why="Um conversor para todos os campos." value="80"><code>        convert = TypeDeserializer().deserialize</code></li><li tabindex="-1" data-why="Campo por campo, porque o item em si não tem marca de tipo." value="82"><code>        return {name: convert(value) for name, value in item.items()}</code></li><li tabindex="-1" data-why="O inverso da conversão em put_if_free." value="85"><code>    @staticmethod</code></li><li tabindex="-1" data-why="O inverso da conversão em put_if_free." value="86"><code>    def _record(item: dict[str, Any]) -&gt; Record:</code></li><li tabindex="-1" data-why="Um item apagado não tem o campo score." value="89"><code>        score = item.get(&quot;score&quot;)</code></li><li tabindex="-1" data-why="A chave de armazenamento não faz parte do registro." value="91"><code>        return Record(</code></li><li tabindex="-1" data-why="Dono do escore." value="93"><code>            client=item[&quot;client&quot;],</code></li><li tabindex="-1" data-why="Id público do escore." value="95"><code>            id=item[&quot;id&quot;],</code></li><li tabindex="-1" data-why="Os números voltam como Decimal." value="97"><code>            created_at=int(item[&quot;created_at&quot;]),</code></li><li tabindex="-1" data-why="O mesmo para a data final." value="99"><code>            expires_at=int(item[&quot;expires_at&quot;]),</code></li><li tabindex="-1" data-why="Ausente depois de apagar." value="101"><code>            fingerprint=item.get(&quot;fingerprint&quot;, &quot;&quot;),</code></li><li tabindex="-1" data-why="None mantém o significado: apagado." value="103"><code>            score=None if score is None else float(score),</code></li><li tabindex="-1" data-why="Quais pesos foram usados." value="105"><code>            model_version=item[&quot;model_version&quot;],</code></li><li tabindex="-1" data-why="Uma tupla, como em um registro novo." value="107"><code>            reasons=tuple(item.get(&quot;reasons&quot;, ())),</code></li><li tabindex="-1" data-why="Uma leitura logo após a gravação precisa vê-la, então consistência eventual não basta." value="111"><code>    def get(self, client: str, score_id: str) -&gt; Record | None:</code></li><li tabindex="-1" data-why="Uma leitura consistente custa o dobro da eventual e evita um 404 falso." value="114"><code>        answer = self._table.get_item(Key={&quot;pk&quot;: self._key(client, score_id)}, ConsistentRead=True)</code></li><li tabindex="-1" data-why="Sem item, a resposta não tem o campo &quot;Item&quot;." value="116"><code>        return self._record(answer[&quot;Item&quot;]) if &quot;Item&quot; in answer else None</code></li><li tabindex="-1" data-why="O item fica, sem nada sobre a pessoa." value="119"><code>    def erase(self, client: str, score_id: str) -&gt; None:</code></li><li tabindex="-1" data-why="Um item ausente é um caso normal." value="122"><code>        try:</code></li><li tabindex="-1" data-why="Uma só chamada, então não há momento com meio apagamento." value="124"><code>            self._table.update_item(</code></li><li tabindex="-1" data-why="O cliente faz parte da chave." value="126"><code>                Key={&quot;pk&quot;: self._key(client, score_id)},</code></li><li tabindex="-1" data-why="`score` e `reasons` saem junto com a assinatura." value="128"><code>                UpdateExpression=&quot;REMOVE score, fingerprint, reasons&quot;,</code></li><li tabindex="-1" data-why="Sem esta condição, um id desconhecido criaria um item vazio." value="130"><code>                ConditionExpression=&quot;attribute_exists(pk)&quot;,</code></li><li tabindex="-1" data-why="Toda falha da AWS chega com a mesma classe." value="133"><code>        except ClientError as error:</code></li><li tabindex="-1" data-why="Só &quot;não havia nada&quot; pode passar em silêncio." value="135"><code>            if error.response[&quot;Error&quot;][&quot;Code&quot;] != &quot;ConditionalCheckFailedException&quot;:</code></li><li tabindex="-1" data-why="Todo o resto é uma falha de verdade." value="137"><code>                raise</code></li></ol></details><details><summary>src/scoring_api/local_keys.py</summary><ol class="code"><li tabindex="-1" data-why="sha256 guarda as chaves dos clientes em uma forma que não serve para entrar." value="12"><code>import hashlib</code></li><li tabindex="-1" data-why="hmac assina e compara sem mostrar quantos caracteres estavam certos." value="15"><code>import hmac</code></li><li tabindex="-1" data-why="O arquivo é JSON, então uma pessoa pode olhar dentro." value="18"><code>import json</code></li><li tabindex="-1" data-why="O_EXCL e o modo do arquivo pedem a abertura de baixo nível." value="21"><code>import os</code></li><li tabindex="-1" data-why="secrets é a fonte aleatória para chaves; o módulo random é previsível." value="24"><code>import secrets</code></li><li tabindex="-1" data-why="O resultado é dado simples." value="27"><code>from dataclasses import dataclass, field</code></li><li tabindex="-1" data-why="Path aceita caminhos de Windows e de Unix." value="30"><code>from pathlib import Path</code></li><li tabindex="-1" data-why="Dois clientes, para o leitor tentar abrir o escore do outro." value="33"><code>CLIENTS = (&quot;shop&quot;, &quot;bank-app&quot;)</code></li><li tabindex="-1" data-why="Congelada, porque as chaves não podem mudar com o serviço no ar." value="37"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="Congelada, porque as chaves não podem mudar com o serviço no ar." value="38"><code>class Keys:</code></li><li tabindex="-1" data-why="Assina as entradas; repr=False a mantém fora de logs e mensagens de erro." value="42"><code>    signing: bytes = field(repr=False)</code></li><li tabindex="-1" data-why="Hash da chave de cada cliente, pelo nome do cliente." value="44"><code>    hashes: dict[str, str] = field(repr=False)</code></li><li tabindex="-1" data-why="As regras recebem este método, e nunca a chave em si." value="47"><code>    def mac(self, message: bytes) -&gt; bytes:</code></li><li tabindex="-1" data-why="Sem a chave, ninguém consegue testar palpites contra uma assinatura gravada." value="50"><code>        return hmac.new(self.signing, message, hashlib.sha256).digest()</code></li><li tabindex="-1" data-why="Todo pedido passa aqui primeiro." value="53"><code>    def client(self, presented: str | None) -&gt; str | None:</code></li><li tabindex="-1" data-why="Faz o hash do que foi enviado, porque só hashes são guardados." value="56"><code>        digest = _hash(presented or &quot;&quot;)</code></li><li tabindex="-1" data-why="Compara com todos os clientes, então o tempo não depende do nome." value="58"><code>        found = [name for name, known in self.hashes.items() if hmac.compare_digest(known, digest)]</code></li><li tabindex="-1" data-why="Zero ou um nome pode casar." value="60"><code>        return found[0] if found else None</code></li><li tabindex="-1" data-why="Um hash simples basta aqui: estas chaves são 256 bits aleatórios, não senhas escolhidas por pessoas." value="64"><code>def _hash(key: str) -&gt; str:</code></li><li tabindex="-1" data-why="O texto hexadecimal cabe em JSON." value="67"><code>    return hashlib.sha256(key.encode()).hexdigest()</code></li><li tabindex="-1" data-why="Outros usuários do computador nunca podem ler as chaves." value="71"><code>def _write_private(path: Path, text: str) -&gt; None:</code></li><li tabindex="-1" data-why="Um arquivo deixado por uma execução interrompida não é de ninguém." value="74"><code>    path.unlink(missing_ok=True)</code></li><li tabindex="-1" data-why="O_EXCL recusa um arquivo que surgiu no meio do caminho; 0o600 significa só o dono (o Windows ignora)." value="76"><code>    handle = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)</code></li><li tabindex="-1" data-why="fdopen fecha o arquivo no fim do bloco." value="78"><code>    with os.fdopen(handle, &quot;w&quot;, encoding=&quot;utf-8&quot;) as file:</code></li><li tabindex="-1" data-why="O modo foi definido antes de o primeiro byte ser gravado." value="80"><code>        file.write(text)</code></li><li tabindex="-1" data-why="A mesma função serve à primeira execução e a todas as seguintes." value="84"><code>def load_or_create(folder: Path) -&gt; Keys:</code></li><li tabindex="-1" data-why="O serviço lê este arquivo; ele guarda hashes das chaves dos clientes, não as chaves." value="87"><code>    store = folder / &quot;keys.json&quot;</code></li><li tabindex="-1" data-why="Na primeira execução não há arquivo." value="89"><code>    if not store.is_file():</code></li><li tabindex="-1" data-why="A pasta está listada no .gitignore." value="91"><code>        folder.mkdir(parents=True, exist_ok=True)</code></li><li tabindex="-1" data-why="32 bytes aleatórios por cliente." value="93"><code>        plain = {name: secrets.token_urlsafe(32) for name in CLIENTS}</code></li><li tabindex="-1" data-why="Os arquivos dos clientes vêm primeiro: se a execução parar aqui, a próxima recomeça." value="95"><code>        for name, key in plain.items():</code></li><li tabindex="-1" data-why="Um arquivo por cliente, para o curl poder ler com $(cat ...)." value="97"><code>            _write_private(folder / f&quot;{name}.key&quot;, key)</code></li><li tabindex="-1" data-why="Só hashes das chaves dos clientes entram no arquivo do serviço." value="99"><code>        hashes = {name: _hash(key) for name, key in plain.items()}</code></li><li tabindex="-1" data-why="A chave de assinatura tem o tamanho do hash que ela alimenta." value="101"><code>        content = {&quot;signing&quot;: secrets.token_hex(32), &quot;clients&quot;: hashes}</code></li><li tabindex="-1" data-why="Gravado por último: a presença dele significa que tudo está pronto." value="103"><code>        _write_private(store, json.dumps(content, indent=2) + &quot;\n&quot;)</code></li><li tabindex="-1" data-why="Lê de volta mesmo depois de criar, para os dois casos usarem um só caminho." value="105"><code>    raw = json.loads(store.read_text(encoding=&quot;utf-8&quot;))</code></li><li tabindex="-1" data-why="O texto hexadecimal volta a ser bytes." value="107"><code>    return Keys(bytes.fromhex(raw[&quot;signing&quot;]), raw[&quot;clients&quot;])</code></li></ol></details><details><summary>src/scoring_api/local_app.py</summary><ol class="code"><li tabindex="-1" data-why="Path acha os arquivos do console ao lado deste módulo." value="13"><code>from pathlib import Path</code></li><li tabindex="-1" data-why="FastAPI dá o servidor e o contrato legível por máquinas." value="16"><code>from fastapi import FastAPI, Request, Response</code></li><li tabindex="-1" data-why="As regras são síncronas, então rodam em uma thread e nunca travam outros pedidos." value="19"><code>from fastapi.concurrency import run_in_threadpool</code></li><li tabindex="-1" data-why="Os arquivos do console são enviados como estão." value="22"><code>from fastapi.responses import FileResponse</code></li><li tabindex="-1" data-why="As regras HTTP compartilhadas e o limite de tamanho." value="25"><code>from .http_rules import MAX_BODY_BYTES, respond</code></li><li tabindex="-1" data-why="Reconhece os clientes pela chave." value="28"><code>from .local_keys import Keys</code></li><li tabindex="-1" data-why="O modelo descreve as próprias entradas para o contrato." value="31"><code>from .model import Model</code></li><li tabindex="-1" data-why="As regras por trás da API." value="34"><code>from .service import ScoringService</code></li><li tabindex="-1" data-why="O console faz parte do pacote." value="37"><code>WEB = Path(__file__).with_name(&quot;web&quot;)</code></li><li tabindex="-1" data-why="Nada pode vir de fora (data: é o ícone vazio), e nenhum outro site pode mostrar o console em um quadro." value="39"><code>POLICY = &quot;default-src &#x27;self&#x27;; img-src data:; frame-ancestors &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;</code></li><li tabindex="-1" data-why="O contrato é montado a partir do modelo, então os dois não podem discordar." value="43"><code>def _request_schema(model: Model) -&gt; dict[str, object]:</code></li><li tabindex="-1" data-why="Nome, tipo e faixa de cada entrada." value="46"><code>    fields = {f.name: {&quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: f.minimum, &quot;maximum&quot;: f.maximum} for f in model.features}</code></li><li tabindex="-1" data-why="Todas as entradas são obrigatórias e nenhuma outra é permitida." value="48"><code>    features = {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: fields, &quot;required&quot;: list(fields), &quot;additionalProperties&quot;: False}</code></li><li tabindex="-1" data-why="O objeto externo com seu único campo." value="50"><code>    body = {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;features&quot;: features}, &quot;required&quot;: [&quot;features&quot;]}</code></li><li tabindex="-1" data-why="O cabeçalho que torna segura uma repetição." value="52"><code>    key = {&quot;name&quot;: &quot;idempotency-key&quot;, &quot;in&quot;: &quot;header&quot;, &quot;required&quot;: True, &quot;schema&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;uuid&quot;}}</code></li><li tabindex="-1" data-why="O OpenAPI quer o esquema dentro do tipo de mídia." value="54"><code>    return {&quot;requestBody&quot;: {&quot;required&quot;: True, &quot;content&quot;: {&quot;application/json&quot;: {&quot;schema&quot;: body}}}, &quot;parameters&quot;: [key]}</code></li><li tabindex="-1" data-why="Ler pedaço por pedaço barra um envio enorme antes que ele encha a memória." value="58"><code>async def _body(request: Request) -&gt; bytes:</code></li><li tabindex="-1" data-why="Os pedaços são unidos aqui." value="61"><code>    body = b&quot;&quot;</code></li><li tabindex="-1" data-why="O servidor entrega o corpo em pedaços." value="63"><code>    async for piece in request.stream():</code></li><li tabindex="-1" data-why="Guarda o que chegou até agora." value="65"><code>        body += piece</code></li><li tabindex="-1" data-why="Um byte acima do limite basta para saber a resposta." value="67"><code>        if len(body) &gt; MAX_BODY_BYTES:</code></li><li tabindex="-1" data-why="http_rules transforma o tamanho em um 413." value="69"><code>            break</code></li><li tabindex="-1" data-why="Completo, ou só um pouco acima do limite." value="71"><code>    return body</code></li><li tabindex="-1" data-why="Uma fábrica em vez de uma variável global, então cada teste tem a própria aplicação." value="75"><code>def build(service: ScoringService, keys: Keys) -&gt; FastAPI:</code></li><li tabindex="-1" data-why="As páginas de documentação padrão carregam scripts de uma CDN, então ficam desligadas." value="78"><code>    app = FastAPI(title=&quot;Scoring API&quot;, version=service.model.version, docs_url=None, redoc_url=None)</code></li><li tabindex="-1" data-why="Uma só função atende todas as rotas, porque as regras estão em http_rules." value="81"><code>    async def handle(request: Request) -&gt; Response:</code></li><li tabindex="-1" data-why="A chave diz quem está chamando." value="84"><code>        client = keys.client(request.headers.get(&quot;x-api-key&quot;))</code></li><li tabindex="-1" data-why="Lê o corpo com um limite." value="86"><code>        body = await _body(request)</code></li><li tabindex="-1" data-why="O cabeçalho que identifica uma repetição." value="88"><code>        key = request.headers.get(&quot;idempotency-key&quot;)</code></li><li tabindex="-1" data-why="A chamada ao banco bloqueia, então sai do laço de eventos." value="90"><code>        reply = await run_in_threadpool(respond, service, request.method, request.url.path, client, key, body)</code></li><li tabindex="-1" data-why="Copia a resposta para o tipo que o FastAPI envia." value="92"><code>        return Response(reply.text(), reply.status, dict(reply.headers), reply.media_type)</code></li><li tabindex="-1" data-why="O esquema vai para /openapi.json, onde outros times o leem." value="95"><code>    contract = _request_schema(service.model)</code></li><li tabindex="-1" data-why="Cria um escore." value="97"><code>    app.add_api_route(&quot;/scores&quot;, handle, methods=[&quot;POST&quot;], status_code=201, openapi_extra=contract)</code></li><li tabindex="-1" data-why="Leitura; um nome próprio evita duplicatas no contrato." value="99"><code>    app.add_api_route(&quot;/scores/{score_id}&quot;, handle, methods=[&quot;GET&quot;], operation_id=&quot;read_score&quot;)</code></li><li tabindex="-1" data-why="Apagar; 204 não tem corpo." value="101"><code>    app.add_api_route(&quot;/scores/{score_id}&quot;, handle, methods=[&quot;DELETE&quot;], operation_id=&quot;erase_score&quot;, status_code=204)</code></li><li tabindex="-1" data-why="O console são três arquivos fixos, então nenhum caminho de fora chega ao disco." value="104"><code>    def page(name: str) -&gt; FileResponse:</code></li><li tabindex="-1" data-why="nosniff impede o navegador de supor outro tipo." value="107"><code>        headers = {&quot;content-security-policy&quot;: POLICY, &quot;x-content-type-options&quot;: &quot;nosniff&quot;}</code></li><li tabindex="-1" data-why="O FastAPI escolhe o tipo de mídia pelo nome do arquivo." value="109"><code>        return FileResponse(WEB / name, headers=headers)</code></li><li tabindex="-1" data-why="A página inicial do console." value="112"><code>    app.add_api_route(&quot;/&quot;, lambda: page(&quot;index.html&quot;), include_in_schema=False)</code></li><li tabindex="-1" data-why="O comportamento do console." value="114"><code>    app.add_api_route(&quot;/console.js&quot;, lambda: page(&quot;console.js&quot;), include_in_schema=False)</code></li><li tabindex="-1" data-why="A aparência do console." value="116"><code>    app.add_api_route(&quot;/console.css&quot;, lambda: page(&quot;console.css&quot;), include_in_schema=False)</code></li><li tabindex="-1" data-why="Pronto para ser servido." value="118"><code>    return app</code></li></ol></details><details><summary>src/scoring_api/aws_lambda.py</summary><ol class="code"><li tabindex="-1" data-why="O API Gateway envia alguns corpos como texto base64." value="13"><code>import base64</code></li><li tabindex="-1" data-why="binascii.Error é o que um base64 quebrado lança." value="16"><code>import binascii</code></li><li tabindex="-1" data-why="O Lambda descarta linhas INFO se o nível não for definido." value="19"><code>import logging</code></li><li tabindex="-1" data-why="O ambiente dá o nome da tabela e o da chave de assinatura." value="22"><code>import os</code></li><li tabindex="-1" data-why="O relógio real do contêiner." value="25"><code>import time</code></li><li tabindex="-1" data-why="cache monta as partes uma vez por contêiner." value="28"><code>from functools import cache</code></li><li tabindex="-1" data-why="Os eventos são dicionários aninhados, sem tipos." value="31"><code>from typing import Any</code></li><li tabindex="-1" data-why="As regras HTTP compartilhadas." value="34"><code>from .http_rules import respond</code></li><li tabindex="-1" data-why="Os pesos viajam dentro do pacote." value="37"><code>from .model import Model</code></li><li tabindex="-1" data-why="As regras por trás da API e a forma da função de assinatura." value="40"><code>from .service import Mac, ScoringService</code></li><li tabindex="-1" data-why="O banco da nuvem." value="43"><code>from .store_dynamo import DynamoStore</code></li><li tabindex="-1" data-why="A identidade precisa ser a mesma entre duas chamadas de um cliente, ou a repetição não casaria." value="47"><code>def client_of(event: dict[str, Any]) -&gt; str | None:</code></li><li tabindex="-1" data-why="O API Gateway só preenche esta parte depois de conferir a assinatura." value="50"><code>    iam = event.get(&quot;requestContext&quot;, {}).get(&quot;authorizer&quot;, {}).get(&quot;iam&quot;) or {}</code></li><li tabindex="-1" data-why="Um papel assumido chega como &quot;ROLEID:session&quot;, e a sessão pode mudar a cada login." value="52"><code>    caller = str(iam.get(&quot;userId&quot;) or &quot;&quot;).split(&quot;:&quot;)[0]</code></li><li tabindex="-1" data-why="Conta e chamador juntos são únicos." value="54"><code>    return f&quot;{iam.get(&#x27;accountId&#x27;)}/{caller}&quot; if caller else None</code></li><li tabindex="-1" data-why="O KMS assina dentro do próprio hardware, então a chave nunca chega a este código." value="58"><code>def kms_mac(client: Any, key_id: str) -&gt; Mac:</code></li><li tabindex="-1" data-why="As regras veem só esta função pequena." value="62"><code>    def sign(message: bytes) -&gt; bytes:</code></li><li tabindex="-1" data-why="Uma chamada de rede por assinatura: o preço de nunca ter a chave em mãos." value="65"><code>        answer = client.generate_mac(KeyId=key_id, Message=message, MacAlgorithm=&quot;HMAC_SHA_256&quot;)</code></li><li tabindex="-1" data-why="O tipo é escrito por extenso porque a biblioteca não tem nenhum." value="67"><code>        mac: bytes = answer[&quot;Mac&quot;]</code></li><li tabindex="-1" data-why="32 bytes, como na versão local." value="69"><code>        return mac</code></li><li tabindex="-1" data-why="A função se lembra do cliente e da chave." value="72"><code>    return sign</code></li><li tabindex="-1" data-why="Separado do handler, para os testes passarem o próprio serviço." value="76"><code>def answer(service: ScoringService, event: dict[str, Any]) -&gt; dict[str, object]:</code></li><li tabindex="-1" data-why="Um pedido sem corpo não tem o campo &quot;body&quot;." value="79"><code>    raw = event.get(&quot;body&quot;) or &quot;&quot;</code></li><li tabindex="-1" data-why="O indicador diz se o texto é base64." value="81"><code>    try:</code></li><li tabindex="-1" data-why="validate=True recusa caracteres estranhos em vez de pulá-los." value="83"><code>        body = base64.b64decode(raw, validate=True) if event.get(&quot;isBase64Encoded&quot;) else raw.encode(errors=&quot;replace&quot;)</code></li><li tabindex="-1" data-why="Base64 quebrado é erro do cliente, não do servidor." value="85"><code>    except binascii.Error:</code></li><li tabindex="-1" data-why="Um corpo vazio recebe o 400 normal de JSON ruim." value="87"><code>        body = b&quot;&quot;</code></li><li tabindex="-1" data-why="O API Gateway envia os nomes dos cabeçalhos em minúsculas." value="89"><code>    key = (event.get(&quot;headers&quot;) or {}).get(&quot;idempotency-key&quot;)</code></li><li tabindex="-1" data-why="O verbo está na parte HTTP do formato de payload 2.0." value="91"><code>    method = event[&quot;requestContext&quot;][&quot;http&quot;][&quot;method&quot;]</code></li><li tabindex="-1" data-why="As mesmas regras do notebook." value="93"><code>    reply = respond(service, method, event[&quot;rawPath&quot;], client_of(event), key, body)</code></li><li tabindex="-1" data-why="Nossos cabeçalhos e o tipo de conteúdo viajam juntos." value="95"><code>    headers = {&quot;content-type&quot;: reply.media_type, **reply.headers}</code></li><li tabindex="-1" data-why="A forma que o API Gateway espera." value="97"><code>    return {&quot;statusCode&quot;: reply.status, &quot;headers&quot;: headers, &quot;body&quot;: reply.text()}</code></li><li tabindex="-1" data-why="Um contêiner atende muitos pedidos; montar uma vez só os mantém rápidos." value="101"><code>@cache</code></li><li tabindex="-1" data-why="Um contêiner atende muitos pedidos; montar uma vez só os mantém rápidos." value="102"><code>def _service() -&gt; ScoringService:</code></li><li tabindex="-1" data-why="Importado aqui, para um notebook sem boto3 ainda conseguir importar este módulo." value="105"><code>    import boto3</code></li><li tabindex="-1" data-why="Sem esta linha o log de pedidos ficaria vazio." value="108"><code>    logging.getLogger().setLevel(logging.INFO)</code></li><li tabindex="-1" data-why="O nome da tabela vem do código de infraestrutura." value="110"><code>    store = DynamoStore(boto3.resource(&quot;dynamodb&quot;).Table(os.environ[&quot;TABLE_NAME&quot;]))</code></li><li tabindex="-1" data-why="Aqui só se conhece o id da chave, nunca a chave." value="112"><code>    mac = kms_mac(boto3.client(&quot;kms&quot;), os.environ[&quot;MAC_KEY_ID&quot;])</code></li><li tabindex="-1" data-why="Todas as partes juntas." value="114"><code>    return ScoringService(Model.load(), store, mac, time.time)</code></li><li tabindex="-1" data-why="O nome na configuração do Lambda aponta para cá." value="118"><code>def lambda_handler(event: dict[str, Any], _context: object) -&gt; dict[str, object]:</code></li><li tabindex="-1" data-why="A primeira chamada monta o serviço; as seguintes o reaproveitam." value="121"><code>    return answer(_service(), event)</code></li></ol></details></section><section id="results"><h2>Resultados</h2><div class="scroll" tabindex="0" role="group" aria-label="5.000 clientes inventados, separados para conferência"><table><caption>5.000 clientes inventados, separados para conferência</caption><thead><tr><th scope="col">Modelo</th><th scope="col">AUC</th><th scope="col">Brier</th></tr></thead><tbody><tr><td>Como servido, 2 casas</td><td>0,7215</td><td>0,1213</td></tr><tr><td>Probabilidades verdadeiras</td><td>0,7222</td><td>não medido</td></tr><tr><td>Sempre a média</td><td>0,5000</td><td>0,1343</td></tr></tbody></table></div><div class="scroll" tabindex="0" role="group" aria-label="A mesma história difícil em dois bancos"><table><caption>A mesma história difícil em dois bancos</caption><thead><tr><th scope="col">Verificação</th><th scope="col">SQLite</th><th scope="col">DynamoDB (emulado)</th></tr></thead><tbody><tr><td>Pedidos com uma chave, 8 por vez</td><td>32</td><td>32</td></tr><tr><td>Escores criados</td><td>1</td><td>1</td></tr><tr><td>Respostas marcadas como primeira</td><td>1</td><td>1</td></tr><tr><td>Clientes misturados</td><td>0</td><td>0</td></tr><tr><td>Repetir após 90 dias dá um escore legível (1 = sim)</td><td>1</td><td>1</td></tr><tr><td>Repetir após apagar é bloqueado (1 = sim)</td><td>1</td><td>1</td></tr></tbody></table></div></section><section id="decisions"><h2>Decisões</h2><ul class="list"><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0001-model-as-json.md">0001</a> <b>Entregar o modelo em JSON.</b> Ele não executa código e uma pessoa consegue revisá-lo.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0002-named-features.md">0002</a> <b>As entradas têm nome e limites.</b> Uma lista na ordem errada daria um escore errado em silêncio.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0003-idempotent-writes.md">0003</a> <b>Uma repetição devolve o primeiro escore.</b> A rede falha depois que o trabalho foi feito.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0004-little-personal-data.md">0004</a> <b>Guardar o escore, não a pessoa.</b> O que não é guardado não vaza.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0005-rules-apart-from-adapters.md">0005</a> <b>Separar as regras dos adaptadores.</b> O notebook e a nuvem rodam o mesmo código.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0006-keys-belong-to-a-client.md">0006</a> <b>Uma chave pertence a um cliente.</b> Dois clientes podem escolher a mesma chave.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0007-round-and-sign.md">0007</a> <b>Arredondar o escore e assinar as entradas.</b> Na versão 1, os dois entregavam a renda.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0008-reasons-with-every-score.md">0008</a> <b>Responder com motivos.</b> A pessoa precisa poder contestar uma recusa.</li></ul></section><section id="limits"><h2>Limites</h2><ul class="list"><li>Os clientes são inventados. Os números mostram que o processo funciona, não que o modelo é bom.</li><li>Não há estudo de equidade. Um modelo de crédito real precisa de um, e de uma pessoa que possa rever uma recusa.</li><li>DynamoDB e KMS foram testados com o emulador moto. Ele não confere permissões, limites, velocidade nem custo.</li><li>O código OpenTofu foi validado e nunca aplicado em uma conta real.</li><li>Duas casas enfraquecem o ataque, mas não o impedem: muitas perguntas diferentes sobre uma pessoa ainda se somam.</li><li>Na versão em nuvem, um escore apagado continua no backup por até sete dias.</li></ul></section></main>
+<footer>Um estudo de caso para mentoria, por Sophie Pyxis. Dados sintéticos ou públicos. Sem vínculo com nenhuma empresa.</footer>
+<script>// Shared behaviour of the page: motion switch, reading progress, menu and explained code.
+// Called once by docs/index.html. It changes the page and returns nothing.
+//   load -> read the motion setting -> watch scroll -> watch pointer and keys in the code
+
+// A strict block keeps names out of the global space, where the simulator lives.
+(() => {
+  // The body carries the class that stops every animation.
+  const body = document.body;
+  // The switch in the menu.
+  const motion = document.getElementById("motion");
+  // Start still when the system asks for less motion.
+  let still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // One function writes the state, so button and class never disagree.
+  const showMotion = () => {
+    // The style sheets inside the figures react to this class.
+    body.classList.toggle("still", still);
+    // Screen readers announce the state of the switch.
+    motion.setAttribute("aria-pressed", String(still));
+    // The words say what the next press does.
+    motion.textContent = still ? motion.dataset.start : motion.dataset.stop;
+  };
+  // A press flips the state.
+  motion.addEventListener("click", () => {
+    // Change the value first.
+    still = !still;
+    // Then show it.
+    showMotion();
+  });
+  // Apply the starting state.
+  showMotion();
+
+  // The bar at the top of the page.
+  const bar = document.querySelector(".progress");
+  // Menu links, paired with their sections below.
+  const links = [...document.querySelectorAll('nav a[href^="#"]')];
+  // The link to the other language.
+  const language = document.getElementById("language");
+  // Update both reading aids together.
+  const showPlace = () => {
+    // How far the page can scroll.
+    const room = document.documentElement.scrollHeight - innerHeight;
+    // A scale is cheaper to draw than a width.
+    bar.style.transform = `scaleX(${room > 0 ? scrollY / room : 0})`;
+    // The current section is the last one whose top has passed the menu.
+    const current = links.filter((link) => document.querySelector(link.hash).getBoundingClientRect().top < 140).pop();
+    // A change of language keeps the place in the text.
+    language.hash = current?.hash ?? "";
+    // Mark one link and clear the others.
+    for (const link of links) {
+      // The attribute is read by screen readers and by the style sheet.
+      if (link === current) link.setAttribute("aria-current", "true");
+      // Without this the menu would light up more and more links.
+      else link.removeAttribute("aria-current");
+    }
+  };
+  // passive tells the browser that scrolling will not be blocked.
+  addEventListener("scroll", showPlace, { passive: true });
+  // Show the right place when the page opens on an anchor.
+  showPlace();
+
+  // The panel that shows why a line exists.
+  const why = document.querySelector(".why");
+  // One function for pointer, focus and touch.
+  const explain = (event) => {
+    // The event may come from a child of the line.
+    const line = event.target.closest?.("li[data-why]");
+    // textContent keeps the text as text, never as HTML.
+    if (line) why.textContent = line.dataset.why;
+  };
+  // One set of listeners per list, not one per line, keeps long files fast.
+  for (const list of document.querySelectorAll(".code")) {
+    // The first line can be reached with the Tab key.
+    list.firstElementChild?.setAttribute("tabindex", "0");
+    // The mouse shows the reason.
+    list.addEventListener("pointerover", explain);
+    // The keyboard focus shows it too.
+    list.addEventListener("focusin", explain);
+    // A tap on a phone does the same.
+    list.addEventListener("click", explain);
+    // Arrow keys walk through the lines.
+    list.addEventListener("keydown", (event) => {
+      // Down goes to the next line, up to the one before.
+      const step = { ArrowDown: "nextElementSibling", ArrowUp: "previousElementSibling" }[event.key];
+      // The line to move to, if there is one.
+      const next = step && event.target.closest("li")?.[step];
+      // Other keys keep their normal use.
+      if (!next) return;
+      // The arrow must not scroll the page as well.
+      event.preventDefault();
+      // Moving the focus also shows the reason, through focusin.
+      next.focus();
+    });
+  }
+})();
+</script><script>// The simulator: count the incomes that fit a stored score.
+//
+// What it does: scores every whole income up to 60,000 and keeps those that round to the stored value.
+// Who calls it: the page, after each move of a slider; tests/test_docs.py runs `attack` with Node.
+// What it returns: `attack` gives the count and the smallest and largest fitting income.
+//
+//   sliders -> attack(model, person, decimals) -> count -> bar and sentence
+
+// The same limit as in training/demo.py, so the numbers can be compared.
+const LARGEST_INCOME = 60000;
+
+// The formula of model.py: a weighted sum, turned into a probability.
+function riskScore(model, person) {
+  // Start with the part that does not depend on the person.
+  let sum = model.intercept;
+  // Each input is measured in distances from the average customer.
+  for (const f of model.features) sum += f.weight * ((person[f.name] - f.mean) / f.scale);
+  // The logistic function gives a value between 0 and 1.
+  return 1 / (1 + Math.exp(-sum));
+}
+
+// Tries every income, as an attacker with a laptop would.
+function attack(model, person, decimals) {
+  // Rounding works on whole numbers, so shift the decimals first.
+  const shift = 10 ** decimals;
+  // What the store holds for the real person.
+  const stored = Math.round(riskScore(model, person) * shift);
+  // No income fits until one is found.
+  const found = { stored: stored / shift, count: 0, first: null, last: null };
+  // Sixty thousand tries take a few milliseconds.
+  for (let income = 0; income <= LARGEST_INCOME; income += 1) {
+    // Only the income is unknown.
+    if (Math.round(riskScore(model, { ...person, income_monthly: income }) * shift) !== stored) continue;
+    // One more candidate.
+    found.count += 1;
+    // The first one is the lower end of the range.
+    found.first ??= income;
+    // The last one is the upper end.
+    found.last = income;
+  }
+  // The caller draws it.
+  return found;
+}
+
+// Node has no page, so the rest runs only in a browser.
+if (typeof document !== "undefined") {
+  // A short name for the lookup that is used everywhere.
+  const find = (id) => document.getElementById(id);
+  // The weights were put into the page by the build.
+  const model = JSON.parse(find("model").textContent);
+  // The page exists in two languages, and the script serves both.
+  const language = document.documentElement.lang;
+  // The English sentence and the Portuguese one stand side by side, so nobody updates only one.
+  const say = (english, portuguese) => (language === "pt-BR" ? portuguese : english);
+  // Separators follow the language: 1,732 or 1.732.
+  const nice = (value, digits = 0) => value.toLocaleString(language, { minimumFractionDigits: digits });
+  // Runs the attack with the current sliders and shows the result.
+  const update = () => {
+    // Sliders give text, the formula needs numbers.
+    const [income, decimals, debt, late] = ["income", "decimals", "debt", "late"].map((id) => Number(find(id).value));
+    // The history stays at two years, to keep the panel small.
+    const person = { income_monthly: income, debt_ratio: debt, months_as_customer: 24, late_payments_12m: late };
+    // Every whole income is tried.
+    const result = attack(model, person, decimals);
+    // Show the value beside each slider.
+    find("income-value").textContent = nice(income);
+    // Two decimals are the setting of the API, so the label says it.
+    find("decimals-value").textContent = {
+      // The setting of this API.
+      2: say("2, as this API does", "2, como nesta API"),
+      // The setting that leaked.
+      6: say("6, as version 1 did", "6, como na versão 1"),
+      // Every other value needs no comment.
+    }[decimals] ?? decimals;
+    // The share as a decimal number.
+    find("debt-value").textContent = nice(debt, 2);
+    // A plain count.
+    find("late-value").textContent = late;
+    // Exactly what a thief would see.
+    find("stored").textContent = nice(result.stored, decimals);
+    // 400 units of the drawing stand for the whole range.
+    const place = (value) => (value / LARGEST_INCOME) * 400;
+    // The range starts at the first candidate.
+    find("range").setAttribute("x", place(result.first));
+    // At least three units, or a single candidate would be invisible.
+    find("range").setAttribute("width", Math.max(3, place(result.last - result.first)));
+    // The yellow mark shows the truth.
+    find("real").setAttribute("transform", `translate(${place(income)} 0)`);
+    // The sentence that matters.
+    find("verdict").textContent = result.count === 1
+      // One candidate is the same as knowing it.
+      ? say(
+        // Reads like an accusation, on purpose.
+        `Only 1 income fits: ${nice(result.first)}. The score gave the person away.`,
+        // The same sentence for Brazilian readers.
+        `Só 1 renda serve: ${nice(result.first)}. O escore entregou a pessoa.`,
+      )
+      // Many candidates hide the person.
+      : say(
+        // The range matters as much as the count.
+        `${nice(result.count)} incomes fit, from ${nice(result.first)} to ${nice(result.last)}.`,
+        // The same sentence for Brazilian readers.
+        `${nice(result.count)} rendas servem, de ${nice(result.first)} a ${nice(result.last)}.`,
+      );
+  };
+  // Every slider starts a new attack.
+  find("attack").addEventListener("input", update);
+  // Show a first result without any click.
+  update();
+}
+</script></body></html>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" role="img" aria-labelledby="record-t record-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="record-t">O banco tem 8 campos, e nenhum guarda uma entrada</title>
+<desc id="record-d">client: quem pediu; faz parte da chave, então ninguém lê escore alheio; id: assinatura do cliente e da chave de idempotência; created_at: segundos desde 1970; expires_at: 90 dias depois; o código confere a cada leitura; fingerprint: assinatura das entradas; vazia depois de apagar; score: 2 casas; vazio depois de apagar; model_version: quais pesos deram o escore; reasons: nomes das entradas que elevaram o risco</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="350" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">O banco tem 8 campos, e nenhum guarda uma entrada</text>
+<g transform="translate(0 54)">
+<rect x="20" y="4" width="720" height="236" rx="12" fill="#14181b" stroke="#38bdf8" stroke-width="1.4"/>
+<rect class="wave" x="20" y="4" width="720" height="32" rx="12" fill="#38bdf8" fill-opacity="0.2"/>
+<text x="34" y="25" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">registro do escore</text>
+<text x="34" y="57" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">client</text>
+<text x="726" y="57" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">quem pediu; parte da chave, então ninguém lê escore alheio</text>
+<text x="34" y="81" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">id</text>
+<text x="726" y="81" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">assinatura do cliente e da chave de idempotência</text>
+<text x="34" y="105" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">created_at</text>
+<text x="726" y="105" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">segundos desde 1970</text>
+<text x="34" y="129" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">expires_at</text>
+<text x="726" y="129" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">90 dias depois; o código confere a cada leitura</text>
+<text x="34" y="153" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">fingerprint</text>
+<text x="726" y="153" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">assinatura das entradas; vazia depois de apagar</text>
+<text x="34" y="177" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">score</text>
+<text x="726" y="177" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">2 casas; vazio depois de apagar</text>
+<text x="34" y="201" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">model_version</text>
+<text x="726" y="201" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">quais pesos deram o escore</text>
+<text x="34" y="225" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">reasons</text>
+<text x="726" y="225" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">nomes das entradas que elevaram o risco</text>
+</g>
+<line x1="20" y1="314" x2="740" y2="314" stroke="#2a3036"/>
+<text x="20" y="334" font-size="13" fill="#b9c3ca">Modelo de dados. À esquerda o campo, à direita a finalidade. O mesmo registro vive no SQLite e no DynamoDB.</text>
+</svg>

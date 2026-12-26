@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 518" width="760" role="img" aria-labelledby="life-t life-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="life-t">Um escore apagado fica bloqueado até o dia 90, e uma repetição tardia não o revive</title>
+<desc id="life-d">Livre vira gravado com uma criação. Gravado vira bloqueado ao apagar. Os dois voltam a livre após 90 dias.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="518" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">Um escore apagado fica bloqueado até o dia 90, e uma repetição tardia não o</text>
+<text x="20" y="58" font-size="18" font-weight="700" fill="#f2f4f3">revive</text>
+<g transform="translate(0 78)">
+<path d="M97 150L97 68L500 68" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(500 68) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="6.93s" begin="-0.00s" repeatCount="indefinite" path="M97 150L97 68L500 68"/></circle>
+<path d="M500 90.8L300 90.8L300 172.8L230 172.8" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(230 172.8) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="5.03s" begin="-0.40s" repeatCount="indefinite" path="M500 90.8L300 90.8L300 172.8L230 172.8"/></circle>
+<path d="M610 106L610 290" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(610 290) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.63s" begin="-0.80s" repeatCount="indefinite" path="M610 106L610 290"/></circle>
+<path d="M500 328L135 328L135 226" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(135 226) rotate(-90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="6.67s" begin="-1.20s" repeatCount="indefinite" path="M500 328L135 328L135 226"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="40" y="150" width="190" height="76" rx="12" fill="#14181b"/>
+<rect x="40" y="150" width="190" height="76" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="46" y="160" width="4" height="56" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="60" y="184" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Livre</text>
+<text x="60" y="203" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">sem registro, ou vencido</text>
+<path transform="translate(199 160) scale(.85)" d="M12 3a9 9 0 1 0 .01 0M12 7v5l4 3" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="500" y="30" width="220" height="76" rx="12" fill="#14181b"/>
+<rect x="500" y="30" width="220" height="76" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="506" y="40" width="4" height="56" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="520" y="64" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Gravado</text>
+<text x="520" y="83" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">escore, motivos, datas</text>
+<path transform="translate(689 40) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="500" y="290" width="220" height="76" rx="12" fill="#14181b"/>
+<rect x="500" y="290" width="220" height="76" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="506" y="300" width="4" height="56" rx="2" fill="#f87171"/>
+</g>
+<text x="520" y="324" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Apagado</text>
+<text x="520" y="343" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">só restam ids e datas</text>
+<path transform="translate(689 300) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="500" y="252" font-size="14" font-weight="400" fill="#f87171" text-anchor="start">repetir dá 410</text>
+<rect x="263.575" y="43" width="69.85" height="20" rx="6" fill="#0b0d0e"/>
+<text x="298.5" y="57.5" font-size="13" fill="#f2f4f3" text-anchor="middle">criar: 201</text>
+<rect x="356.04" y="95.8" width="87.92" height="20" rx="6" fill="#0b0d0e"/>
+<text x="400" y="110.3" font-size="13" fill="#f2f4f3" text-anchor="middle">90 dias: 404</text>
+<rect x="617" y="188" width="83.76" height="20" rx="6" fill="#0b0d0e"/>
+<text x="658.88" y="202.5" font-size="13" fill="#f2f4f3" text-anchor="middle">apagar: 204</text>
+<rect x="288.815" y="303" width="57.37" height="20" rx="6" fill="#0b0d0e"/>
+<text x="317.5" y="317.5" font-size="13" fill="#f2f4f3" text-anchor="middle">90 dias</text>
+</g>
+<line x1="20" y1="482" x2="740" y2="482" stroke="#2a3036"/>
+<text x="20" y="502" font-size="13" fill="#b9c3ca">Estados. Caixas são estados, setas são eventos. O número na seta é a resposta HTTP.</text>
+</svg>

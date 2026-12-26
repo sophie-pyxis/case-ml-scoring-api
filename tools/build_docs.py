@@ -1,12 +1,11 @@
-"""Draw every figure and write the interactive page from the measured results.
+"""Draw every figure and write the interactive page, in English and in Portuguese.
 
-What it does: reads docs/results.json, draws docs/img/*.svg, then writes docs/index.html.
+What it does: reads docs/results.json, draws docs/img/, then writes docs/index.html and docs/pt/index.html.
 Who calls it: a person, through `make docs`; a test calls `build` to see that nothing is stale.
-What it returns: `build` returns a dictionary from path to text; `main` writes it to disk.
+What it returns: `build` returns a dictionary from path to text; `main` writes it for both languages.
 
-    docs/results.json --+-> figures -> docs/img/*.svg --+
-                        +-> numbers --------------------+-> docs/index.html
-    docs/site/* + model.json -> simulator --------------+
+    docs/results.json -> figures + numbers --+-> say() -> en-GB: docs/index.html,    docs/img/
+    docs/site/ + model.json -> simulator ----+         -> pt-BR: docs/pt/index.html, docs/img/pt/
 """
 
 # The results and the model are JSON files.
@@ -17,6 +16,9 @@ import math
 
 # Path accepts Windows and Unix paths.
 from pathlib import Path
+
+# The language of figures and page.
+import words
 
 # The drawing engine, which refuses crossings and covered text.
 from figures import Figure, sequence
@@ -372,9 +374,9 @@ def defects() -> Figure:
     # One line of 40 units per row.
     figure = Figure("defects", title, "Before and after", how, alt, height=44 + 40 * len(rows))
     # Column titles, in the colours of the columns.
-    for x, words, colour in ((20, "What we tried", "#b9c3ca"), (300, "Version 1", "#f87171"), (530, "Now", "#6ee7b7")):
+    for x, name, colour in ((20, "What we tried", "#b9c3ca"), (300, "Version 1", "#f87171"), (530, "Now", "#6ee7b7")):
         # Small and bold, above the first row.
-        figure.text(x, 22, words, 14, colour, bold=True)
+        figure.text(x, 22, name, 14, colour, bold=True)
     # One row per fault.
     for index, (attempt, old, new) in enumerate(rows):
         # Baseline of this row.
@@ -600,34 +602,41 @@ def content() -> Page:
 
 
 # Pure: returns texts and writes nothing, so a test can compare.
-def build() -> dict[str, str]:
-    """Return the content of every generated file, by path from the root."""
+def build() -> dict[Path, str]:
+    """Return the text of every figure and page in the current language."""
     # Hero first, then the reading order.
-    figures = (hero, parts, retry, life, privacy, leak, record, choose, defects)
-    # Drawing also checks: a crossing stops the build.
-    return {f"docs/img/{figure.name}.svg": figure.svg() for figure in (draw() for draw in figures)}
-
-
-# Needs the figures on disk, because the page includes them.
-def page() -> str:
-    """Return the finished page."""
+    draws = (hero, parts, retry, life, privacy, leak, record, choose, defects)
+    # Drawing also checks: a crossing stops the build, in both languages.
+    files = {words.figures_folder() / f"{figure.name}.svg": figure.svg() for figure in (draw() for draw in draws)}
+    # The page includes the figures from the disk, so they are written first.
+    for file, text in files.items():
+        # The folder of the second language may be new.
+        file.parent.mkdir(parents=True, exist_ok=True)
+        # The same line ends on every system.
+        file.write_text(text, encoding="utf-8", newline="\n")
     # The simulator uses the weights that the API serves.
-    model = (ROOT / "src" / "scoring_api" / "model.json").read_text(encoding="utf-8")
+    model = json.loads((ROOT / "src" / "scoring_api" / "model.json").read_text(encoding="utf-8"))
     # The mark is in simulator.html; compact JSON keeps the page small.
-    return render(content()).replace("MODEL_JSON", json.dumps(json.loads(model), separators=(",", ":")))
+    page = render(content()).replace("MODEL_JSON", json.dumps(model, separators=(",", ":")))
+    # The page belongs to the same set of files.
+    return files | {words.page_file(): page}
 
 
 # Writes the files; the result is committed, so GitHub can show it.
 def main() -> None:
-    """Write all figures and then the page."""
-    # Figures come first, on purpose.
-    for name, text in build().items():
-        # The same line ends on every system.
-        (ROOT / name).write_text(text, encoding="utf-8", newline="\n")
-    # The page reads the new figures.
-    (ROOT / "docs" / "index.html").write_text(page(), encoding="utf-8", newline="\n")
-    # A short sign of success.
-    print("docs/img and docs/index.html are up to date")
+    """Write figures and page in both languages, and list what has no translation."""
+    # English first, because it is the default.
+    for code in words.LANGUAGES:
+        # Everything inside the block uses this language.
+        with words.language(code):
+            # Figures were written already; the page is new here.
+            for file, text in build().items():
+                # The folder of the Portuguese page may be new.
+                file.parent.mkdir(parents=True, exist_ok=True)
+                # The same line ends on every system.
+                file.write_text(text, encoding="utf-8", newline="\n")
+    # An empty dictionary means that both languages are complete.
+    print(json.dumps(dict.fromkeys(words.missing, ""), indent=2, ensure_ascii=False))
 
 
 # Runs only as a script, never on import.

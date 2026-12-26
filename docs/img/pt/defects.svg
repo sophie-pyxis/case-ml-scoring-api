@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 508" width="760" role="img" aria-labelledby="defects-t defects-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="defects-t">9 falhas da versão 1, cada uma com um teste que falhou antes</title>
+<desc id="defects-d">Dois clientes, mesma chave: antes dividiam um escore, agora dois escores; Repetir após 90 dias: antes 201 e depois 404, agora um escore novo; Ler escore alheio: antes 200, agora 404; Apagar escore alheio: antes apagava, agora não muda nada; Repetir após apagar: antes gravava de novo, agora 410; Achar a renda pelo hash: antes 4.322 tentativas, agora exige a chave secreta; Base64 quebrado: antes 500, agora 400; Nome repetido no JSON: antes aceito, agora 400; Número com 5.000 dígitos: antes 500, agora 400</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="508" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">9 falhas da versão 1, cada uma com um teste que falhou antes</text>
+<g transform="translate(0 54)">
+<rect x="12" y="36" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-0.00s" repeatCount="indefinite" path="M446 55L516 55"/></circle>
+<rect x="12" y="76" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-0.50s" repeatCount="indefinite" path="M446 95L516 95"/></circle>
+<rect x="12" y="116" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-1.00s" repeatCount="indefinite" path="M446 135L516 135"/></circle>
+<rect x="12" y="156" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-1.50s" repeatCount="indefinite" path="M446 175L516 175"/></circle>
+<rect x="12" y="196" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-2.00s" repeatCount="indefinite" path="M446 215L516 215"/></circle>
+<rect x="12" y="236" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-2.50s" repeatCount="indefinite" path="M446 255L516 255"/></circle>
+<rect x="12" y="276" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-3.00s" repeatCount="indefinite" path="M446 295L516 295"/></circle>
+<rect x="12" y="316" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-3.50s" repeatCount="indefinite" path="M446 335L516 335"/></circle>
+<rect x="12" y="356" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-4.00s" repeatCount="indefinite" path="M446 375L516 375"/></circle>
+<text x="20" y="22" font-size="14" font-weight="700" fill="#b9c3ca" text-anchor="start">O que tentamos</text>
+<text x="300" y="22" font-size="14" font-weight="700" fill="#f87171" text-anchor="start">Versão 1</text>
+<text x="530" y="22" font-size="14" font-weight="700" fill="#6ee7b7" text-anchor="start">Agora</text>
+<text x="24" y="60" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Dois clientes, mesma chave</text>
+<text x="300" y="60" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">dividiam um escore</text>
+<text x="530" y="60" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">dois escores</text>
+<text x="24" y="100" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Repetir após 90 dias</text>
+<text x="300" y="100" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">201 e depois 404</text>
+<text x="530" y="100" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">um escore novo</text>
+<text x="24" y="140" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Ler escore alheio</text>
+<text x="300" y="140" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">200</text>
+<text x="530" y="140" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">404</text>
+<text x="24" y="180" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Apagar escore alheio</text>
+<text x="300" y="180" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">apagava</text>
+<text x="530" y="180" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">não muda nada</text>
+<text x="24" y="220" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Repetir após apagar</text>
+<text x="300" y="220" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">gravava de novo</text>
+<text x="530" y="220" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">410</text>
+<text x="24" y="260" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Achar a renda pelo hash</text>
+<text x="300" y="260" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">4.322 tentativas</text>
+<text x="530" y="260" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">exige a chave secreta</text>
+<text x="24" y="300" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Base64 quebrado</text>
+<text x="300" y="300" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">500</text>
+<text x="530" y="300" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+<text x="24" y="340" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Nome repetido no JSON</text>
+<text x="300" y="340" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">aceito</text>
+<text x="530" y="340" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+<text x="24" y="380" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Número com 5.000 dígitos</text>
+<text x="300" y="380" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">500</text>
+<text x="530" y="380" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+</g>
+<line x1="20" y1="472" x2="740" y2="472" stroke="#2a3036"/>
+<text x="20" y="492" font-size="13" fill="#b9c3ca">Antes e depois. Uma tentativa por linha. Vermelho é a versão 1, verde é o comportamento atual.</text>
+</svg>

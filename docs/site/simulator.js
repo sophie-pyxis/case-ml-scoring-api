@@ -48,8 +48,12 @@ if (typeof document !== "undefined") {
   const find = (id) => document.getElementById(id);
   // The weights were put into the page by the build.
   const model = JSON.parse(find("model").textContent);
-  // Thousands separators make large numbers readable.
-  const nice = (value) => value.toLocaleString("en-GB");
+  // The page exists in two languages, and the script serves both.
+  const language = document.documentElement.lang;
+  // The English sentence and the Portuguese one stand side by side, so nobody updates only one.
+  const say = (english, portuguese) => (language === "pt-BR" ? portuguese : english);
+  // Separators follow the language: 1,732 or 1.732.
+  const nice = (value, digits = 0) => value.toLocaleString(language, { minimumFractionDigits: digits });
   // Runs the attack with the current sliders and shows the result.
   const update = () => {
     // Sliders give text, the formula needs numbers.
@@ -61,13 +65,19 @@ if (typeof document !== "undefined") {
     // Show the value beside each slider.
     find("income-value").textContent = nice(income);
     // Two decimals are the setting of the API, so the label says it.
-    find("decimals-value").textContent = decimals === 2 ? "2, as this API does" : decimals === 6 ? "6, as version 1 did" : decimals;
+    find("decimals-value").textContent = {
+      // The setting of this API.
+      2: say("2, as this API does", "2, como nesta API"),
+      // The setting that leaked.
+      6: say("6, as version 1 did", "6, como na versão 1"),
+      // Every other value needs no comment.
+    }[decimals] ?? decimals;
     // The share as a decimal number.
-    find("debt-value").textContent = debt.toFixed(2);
+    find("debt-value").textContent = nice(debt, 2);
     // A plain count.
     find("late-value").textContent = late;
     // Exactly what a thief would see.
-    find("stored").textContent = result.stored.toFixed(decimals);
+    find("stored").textContent = nice(result.stored, decimals);
     // 400 units of the drawing stand for the whole range.
     const place = (value) => (value / LARGEST_INCOME) * 400;
     // The range starts at the first candidate.
@@ -79,9 +89,19 @@ if (typeof document !== "undefined") {
     // The sentence that matters.
     find("verdict").textContent = result.count === 1
       // One candidate is the same as knowing it.
-      ? `Only 1 income fits: ${nice(result.first)}. The score gave the person away.`
+      ? say(
+        // Reads like an accusation, on purpose.
+        `Only 1 income fits: ${nice(result.first)}. The score gave the person away.`,
+        // The same sentence for Brazilian readers.
+        `Só 1 renda serve: ${nice(result.first)}. O escore entregou a pessoa.`,
+      )
       // Many candidates hide the person.
-      : `${nice(result.count)} incomes fit, from ${nice(result.first)} to ${nice(result.last)}.`;
+      : say(
+        // The range matters as much as the count.
+        `${nice(result.count)} incomes fit, from ${nice(result.first)} to ${nice(result.last)}.`,
+        // The same sentence for Brazilian readers.
+        `${nice(result.count)} rendas servem, de ${nice(result.first)} a ${nice(result.last)}.`,
+      );
   };
   // Every slider starts a new attack.
   find("attack").addEventListener("input", update);
