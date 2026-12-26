@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 544" width="760" role="img" aria-labelledby="privacy-t privacy-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="privacy-t">The four inputs never reach the store</title>
+<desc id="privacy-d">Inputs feed the model and a signature. The store holds the rounded score, reason names and the signature.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="544" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">The four inputs never reach the store</text>
+<g transform="translate(0 54)">
+<path d="M315 72L315 104L190 104L190 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.70s" begin="-0.00s" repeatCount="indefinite" path="M315 72L315 104L190 104L190 136"/></circle>
+<path d="M445 72L445 104L570 104L570 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.70s" begin="-0.40s" repeatCount="indefinite" path="M445 72L445 104L570 104L570 136"/></circle>
+<path d="M190 212L190 270" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 270) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M190 212L190 270"/></circle>
+<path d="M190 336L190 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M190 336L190 366"/></circle>
+<path d="M320 303L505 303L505 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(505 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.54s" begin="-1.60s" repeatCount="indefinite" path="M320 303L505 303L505 366"/></circle>
+<path d="M596 212L596 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(596 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.20s" begin="-2.00s" repeatCount="indefinite" path="M596 212L596 366"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="250" y="6" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="250" y="6" width="260" height="66" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="256" y="16" width="4" height="46" rx="2" fill="#f472b6"/>
+</g>
+<text x="270" y="35" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Inputs in memory</text>
+<text x="270" y="54" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">income, debt, history, delays</text>
+<path transform="translate(479 16) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="60" y="136" width="260" height="76" rx="12" fill="#14181b"/>
+<rect x="60" y="136" width="260" height="76" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect x="66" y="146" width="4" height="56" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="80" y="170" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Model</text>
+<text x="80" y="189" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">logistic regression from JSON</text>
+<path transform="translate(289 146) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="440" y="136" width="260" height="76" rx="12" fill="#14181b"/>
+<rect x="440" y="136" width="260" height="76" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="446" y="146" width="4" height="56" rx="2" fill="#bef264"/>
+</g>
+<text x="460" y="170" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Signature (HMAC)</text>
+<text x="460" y="189" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">a hash that needs a secret key</text>
+<path transform="translate(669 146) scale(.85)" d="M8 11a4 4 0 1 0 .01 0M11 12l9-9M17 6l3 3M14 9l2 2" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="60" y="270" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="270" width="260" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="66" y="280" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="80" y="299" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Round to 2 decimals</text>
+<text x="80" y="318" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">many people share one score</text>
+<path transform="translate(289 280) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="440" y="366" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="440" y="366" width="260" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="2.6"/>
+<rect x="446" y="376" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="460" y="395" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Store, 90 days</text>
+<text x="460" y="414" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">score, reason names, signature</text>
+<path transform="translate(669 376) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="60" y="366" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="366" width="260" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="66" y="376" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="80" y="395" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Answer</text>
+<text x="80" y="414" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">score and reasons in words</text>
+<path transform="translate(289 376) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="215.895" y="109" width="53.21" height="20" rx="6" fill="#0b0d0e"/>
+<text x="242.5" y="123.5" font-size="13" fill="#f2f4f3" text-anchor="middle">values</text>
+<rect x="490.895" y="109" width="53.21" height="20" rx="6" fill="#0b0d0e"/>
+<text x="517.5" y="123.5" font-size="13" fill="#f2f4f3" text-anchor="middle">values</text>
+<rect x="197" y="231" width="83.76" height="20" rx="6" fill="#0b0d0e"/>
+<text x="238.88" y="245.5" font-size="13" fill="#f2f4f3" text-anchor="middle">exact score</text>
+<rect x="363.21" y="278" width="98.58" height="20" rx="6" fill="#0b0d0e"/>
+<text x="412.5" y="292.5" font-size="13" fill="#f2f4f3" text-anchor="middle">rounded score</text>
+<rect x="603" y="279" width="64.78" height="20" rx="6" fill="#0b0d0e"/>
+<text x="635.39" y="293.5" font-size="13" fill="#f2f4f3" text-anchor="middle">32 bytes</text>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">Data flow. Follow one request down. The left path ends in the answer, the right path ends in the store.</text>
+</svg>

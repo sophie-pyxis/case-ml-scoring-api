@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 274" width="760" role="img" aria-labelledby="leak-t leak-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="leak-t">With 6 decimals the score names 1 income; with 2 decimals 1,732 incomes fit</title>
+<desc id="leak-d">Bars: six decimals leave 1 income, three leave 174, two leave 1,732.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="274" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">With 6 decimals the score names 1 income; with 2 decimals 1,732 incomes fit</text>
+<g transform="translate(0 54)">
+<text x="20" y="30" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">6 decimals</text>
+<rect class="breathe" x="150" y="14" width="2" height="22" rx="5" fill="#f87171" fill-opacity="0.85"/>
+<text x="160" y="30" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">1</text>
+<text x="20" y="64" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">3 decimals</text>
+<rect class="breathe" x="150" y="48" width="50.2309" height="22" rx="5" fill="#fb923c" fill-opacity="0.85"/>
+<text x="208.231" y="64" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">174</text>
+<text x="20" y="98" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">2 decimals</text>
+<rect class="breathe" x="150" y="82" width="500" height="22" rx="5" fill="#6ee7b7" fill-opacity="0.85"/>
+<text x="658" y="98" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">1,732</text>
+<text x="20" y="146" font-size="14.5" font-weight="400" fill="#b9c3ca" text-anchor="start">The price: AUC falls from 0.7221 to 0.7215.</text>
+</g>
+<line x1="20" y1="238" x2="740" y2="238" stroke="#2a3036"/>
+<text x="20" y="258" font-size="13" fill="#b9c3ca">Measured result. Longer is safer. An attacker with the public model tries every whole income up to 60,000.</text>
+</svg>

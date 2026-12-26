@@ -1,0 +1,29 @@
+<!-- The simulator: the reader plays the attacker who stole the store and knows the public model. -->
+<!-- MODEL_JSON is replaced by tools/build_docs.py with the weights that the API serves. -->
+<script type="application/json" id="model">MODEL_JSON</script>
+<p>You stole the store. It holds a score, and the model file is public. You also know the debt, the history and the late
+  payments of this person. Can you compute the income?</p>
+<div class="panel" id="attack">
+  <div>
+    <label>Real income of the person: <output id="income-value"></output>
+      <input type="range" id="income" min="500" max="20000" step="1" value="4321"></label>
+    <label>Decimals in the stored score: <output id="decimals-value"></output>
+      <input type="range" id="decimals" min="1" max="6" step="1" value="6"></label>
+    <label>Share of income that goes to debts: <output id="debt-value"></output>
+      <input type="range" id="debt" min="0" max="1" step="0.01" value="0.3"></label>
+    <label>Late payments in 12 months: <output id="late-value"></output>
+      <input type="range" id="late" min="0" max="12" step="1" value="1"></label>
+  </div>
+  <div>
+    <p>Stored score: <output id="stored"></output></p>
+    <!-- The green area holds every income that fits the stored score. -->
+    <svg viewBox="0 0 400 92" role="img" aria-label="Range of incomes that fit the stored score">
+      <rect x="0" y="30" width="400" height="26" rx="8" fill="#22303a"/>
+      <rect id="range" x="0" y="30" width="4" height="26" rx="4" fill="#6ee7b7"/>
+      <path id="real" d="M-6 14h12l-6 12z" fill="#facc15"/>
+      <text x="0" y="82" fill="#b9c3ca" font-size="15">0</text>
+      <text x="400" y="82" fill="#b9c3ca" font-size="15" text-anchor="end">60,000</text>
+    </svg>
+    <p id="verdict" role="status" aria-live="polite"></p>
+  </div>
+</div>

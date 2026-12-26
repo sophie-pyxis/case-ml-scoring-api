@@ -1,0 +1,956 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A credit score that is safe to ask twice</title><meta name="description" content="A payment form times out and the client asks again. Is that a second decision about a person? This small API answers no, keeps little personal data, and runs on your computer with one command.">
+<style>/* Colours, once, with the same names as tools/figures.py. */
+:root { --bg: #0b0d0e; --panel: #14181b; --line: #2a3036; --ink: #f2f4f3; --soft: #b9c3ca; --mint: #6ee7b7; --sky: #8fd3ff; }
+/* Padding stays inside the width, so nothing grows by surprise. */
+* { box-sizing: border-box; }
+/* Smooth jumps from the menu, with room for the sticky bar. */
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; background: var(--bg); }
+/* Light text on dark needs a generous size and line height. */
+body { margin: 0; color: var(--ink); font: 1.0625rem/1.65 Inter, "Segoe UI", Helvetica, Arial, sans-serif; overflow-wrap: anywhere; }
+/* One readable column for all parts of the page. */
+header, main, footer { width: min(100% - 2rem, 60rem); margin-inline: auto; }
+/* Links are told apart by colour and by the underline. */
+a { color: var(--sky); }
+/* A visible focus ring for keyboard users. */
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: .4rem; }
+/* The skip link is off the screen until it takes the focus. */
+.skip { position: absolute; left: -99rem; }
+/* When focused it comes back over everything else. */
+.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--panel); padding: .6rem 1rem; }
+/* The bar at the top shows how much of the page was read. */
+.progress { position: fixed; inset: 0 auto auto 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--mint); z-index: 8; }
+/* The menu stays in sight and scrolls sideways on a phone. */
+nav { position: sticky; top: 0; z-index: 7; display: flex; gap: 1.1rem; align-items: center; overflow-x: auto; padding: .7rem 1rem; background: rgb(11 13 14 / .94); border-bottom: 1px solid var(--line); white-space: nowrap; }
+/* Menu links are quiet until they are current. */
+nav a { color: var(--soft); text-decoration: none; padding: .3rem 0; border-bottom: 2px solid transparent; }
+/* The current section has a line as well as a colour. */
+nav a[aria-current] { color: var(--ink); border-color: var(--mint); }
+/* Buttons and fields share one look. */
+button, input, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid #5a6b78; border-radius: .6rem; padding: .45rem .9rem; }
+/* The pointer says that it can be pressed. */
+button { cursor: pointer; }
+/* The motion switch moves to the end of the menu. */
+#motion { margin-left: auto; font-size: .95rem; }
+/* A colour for sliders and check boxes that fits the theme. */
+input { accent-color: var(--mint); }
+/* A slider needs the whole width to be precise. */
+input[type="range"] { width: 100%; padding: 0; }
+/* The title scales with the screen. */
+h1 { font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.1; margin: 2.5rem 0 1rem; text-wrap: balance; }
+/* Section titles carry a mint rule. */
+h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 4rem 0 1.2rem; padding-left: .9rem; border-left: 4px solid var(--mint); }
+/* The lead is larger, because many readers stop there. */
+header p { font-size: 1.2rem; color: var(--soft); max-width: 44rem; }
+/* Drawings never grow past the column. */
+header svg, img { display: block; width: 100%; height: auto; margin-top: 1.5rem; border-radius: 1.1rem; }
+/* Figures share one frame. */
+figure { margin: 0 0 2.5rem; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; }
+/* Captions are softer than the figure. */
+figcaption, caption { color: var(--soft); padding: .8rem .2rem 0; text-align: left; }
+/* Wide content scrolls inside its own box, never the page. */
+.scroll { overflow-x: auto; }
+/* Under this width the text in a figure would be too small to read. */
+.scroll > svg { display: block; width: 100%; min-width: 40rem; height: auto; margin-inline: auto; }
+/* Lists that are not sentences lose their bullets. */
+.cards, .list { list-style: none; padding: 0; margin: 0; }
+/* Cards fill the row and wrap when there is no room. */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+/* Each card has the same frame as a figure. */
+.cards li, .list li, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem; }
+/* The number is the first thing to see. */
+.cards strong { display: block; font-size: 1.9rem; line-height: 1.2; color: var(--mint); }
+/* The meaning goes on its own line. */
+.cards span { display: block; }
+/* The source is small but still readable. */
+small { color: var(--soft); font-size: .875rem; }
+/* Air between the items of a list. */
+.list li { margin-bottom: .7rem; }
+/* Tables use the full column. */
+table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; font-variant-numeric: tabular-nums; }
+/* A thin line between rows guides the eye. */
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
+/* A number must never break in the middle; a wide table scrolls instead. */
+th, td { overflow-wrap: normal; }
+/* Header cells are softer than the data. */
+th { color: var(--soft); font-weight: 600; }
+/* One closed block per file. */
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; margin-bottom: .8rem; }
+/* The whole row of the file name can be pressed. */
+summary { cursor: pointer; padding: .9rem 1.1rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+/* Code scrolls inside its block; the left space holds the line numbers. */
+.code { margin: 0; padding: .5rem 1rem 1rem 3.6rem; overflow: auto; max-height: 32rem; color: var(--soft); }
+/* Code keeps its spaces and does not wrap. */
+.code code { white-space: pre; font: .92rem/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
+/* The selected line is lit, for the mouse and for the keyboard. */
+.code li:hover, .code li:focus { background: #22303a; outline: none; }
+/* The explanation stays in sight while the code scrolls. */
+.why { position: sticky; top: 4rem; z-index: 5; margin: 0 0 1rem; padding: .9rem 1.1rem; min-height: 5.2rem; background: #12241d; border: 1px solid var(--mint); border-radius: 1rem; }
+/* The simulator puts controls and result side by side when there is room. */
+.panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; }
+/* A label sits over its field, so both fit on a phone. */
+.panel label { display: block; margin-bottom: 1rem; }
+/* The value of a slider is easy to find. */
+output { font-weight: 700; color: var(--mint); font-variant-numeric: tabular-nums; }
+/* The footer is quiet. */
+footer { margin-block: 5rem 3rem; color: var(--soft); border-top: 1px solid var(--line); padding-top: 1.5rem; }
+/* Readers who ask for less motion get no smooth scrolling either. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style></head><body>
+<a class="skip" href="#summary">Skip to the content</a><div class="progress" aria-hidden="true"></div>
+<nav aria-label="Sections"><a href="#summary">Summary</a><a href="#design">How it works</a><a href="#simulator">Try to find the income</a><a href="#code">The code, line by line</a><a href="#results">Results</a><a href="#decisions">Decisions</a><a href="#limits">Limits</a><button type="button" id="motion" aria-pressed="false">Stop motion</button></nav>
+<header><h1>A credit score that is safe to ask twice</h1><p>A payment form times out and the client asks again. Is that a second decision about a person? This small API answers no, keeps little personal data, and runs on your computer with one command.</p><a href="https://github.com/sophie-pyxis/case-ml-scoring-api">Open the repository</a><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" role="img" aria-labelledby="hero-t hero-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="hero-t">32 requests with one key, one score</title>
+<desc id="hero-d">Three identical letters fly over a night landscape into a glowing dial; a single seal rests below it.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="434" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">32 requests with one key, one score</text>
+<g transform="translate(0 54)">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241542"/><stop offset=".7" stop-color="#0f2b2a"/><stop offset="1" stop-color="#0b0d0e"/></linearGradient><linearGradient id="risk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7b7"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#fb7185"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#6ee7b7" stop-opacity=".38"/><stop offset="1" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient></defs><rect x="12" width="736" height="330" rx="16" fill="url(#sky)"/>
+<circle class="twinkle" style="animation-delay:0.00s" cx="30" cy="14" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.37s" cx="197" cy="75" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.74s" cx="364" cy="136" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.11s" cx="531" cy="47" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.48s" cx="698" cy="108" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.85s" cx="165" cy="19" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.22s" cx="332" cy="80" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.59s" cx="499" cy="141" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.96s" cx="666" cy="52" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.33s" cx="133" cy="113" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.70s" cx="300" cy="24" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.07s" cx="467" cy="85" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.44s" cx="634" cy="146" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.81s" cx="101" cy="57" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.18s" cx="268" cy="118" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.55s" cx="435" cy="29" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.92s" cx="602" cy="90" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.29s" cx="69" cy="151" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.66s" cx="236" cy="62" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.03s" cx="403" cy="123" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.40s" cx="570" cy="34" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:3.77s" cx="37" cy="95" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.14s" cx="204" cy="156" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.51s" cx="371" cy="67" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:0.88s" cx="538" cy="128" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.25s" cx="705" cy="39" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.62s" cx="172" cy="100" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:1.99s" cx="339" cy="161" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.36s" cx="506" cy="72" r="1.4" fill="#fff"/>
+<circle class="twinkle" style="animation-delay:2.73s" cx="673" cy="133" r="1.4" fill="#fff"/>
+<path d="M12 262C120 206 210 250 320 228S560 196 748 246V300H12Z" fill="#12413b"/><path d="M12 292C160 246 300 300 430 276S650 262 748 286V314Q748 330 732 330H28Q12 330 12 314Z" fill="#0c2b29"/><circle class="wave" cx="452" cy="180" r="190" fill="url(#glow)"/>
+<path d="M322 220A130 130 0 0 1 582 220Z" fill="#0e1417" stroke="#33444a" stroke-width="2"/><path d="M340 214A112 112 0 0 1 564 214" fill="none" stroke="url(#risk)" stroke-width="15"/>
+<line x1="360.0" y1="214.0" x2="372.0" y2="214.0" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="364.5" y1="185.6" x2="375.9" y2="189.3" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="377.6" y1="159.9" x2="387.3" y2="167.0" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="397.9" y1="139.6" x2="405.0" y2="149.3" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="423.6" y1="126.5" x2="427.3" y2="137.9" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="452.0" y1="122.0" x2="452.0" y2="134.0" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="480.4" y1="126.5" x2="476.7" y2="137.9" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="506.1" y1="139.6" x2="499.0" y2="149.3" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="526.4" y1="159.9" x2="516.7" y2="167.0" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="539.5" y1="185.6" x2="528.1" y2="189.3" stroke="#b9c3ca" stroke-width="2"/>
+<line x1="544.0" y1="214.0" x2="532.0" y2="214.0" stroke="#b9c3ca" stroke-width="2"/>
+<g class="dot"><animateTransform attributeName="transform" type="rotate" dur="7s" values="-56 452 214;-48 452 214;-58 452 214;-56 452 214" repeatCount="indefinite"/><path d="M447 214L452 138L457 214Z" fill="#f2f4f3"/></g><circle cx="452" cy="214" r="13" fill="#6ee7b7"/><circle cx="452" cy="214" r="5" fill="#0e1417"/>
+<path d="M136 92C226 56 260 150 322 186" fill="none" stroke="#8fd3ff" stroke-opacity=".5" stroke-dasharray="2 7"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="3.40s" begin="-0.00s" repeatCount="indefinite" path="M136 92C226 56 260 150 322 186"/></circle>
+<g class="float" style="animation-delay:-0.0s" opacity="1">
+<rect x="56" y="66" width="78" height="52" rx="7" fill="#efe9ff" stroke="#c084fc"/>
+<path d="M59 70l36 27l36-27" fill="none" stroke="#7c4fc4" stroke-width="3"/>
+<circle cx="95" cy="98" r="6" fill="#facc15"/></g>
+<path d="M192 160C282 124 260 162 322 194" fill="none" stroke="#8fd3ff" stroke-opacity=".5" stroke-dasharray="2 7"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="3.40s" begin="-1.10s" repeatCount="indefinite" path="M192 160C282 124 260 162 322 194"/></circle>
+<g class="float" style="animation-delay:-1.7s" opacity="0.55">
+<rect x="112" y="134" width="78" height="52" rx="7" fill="#efe9ff" stroke="#c084fc"/>
+<path d="M115 138l36 27l36-27" fill="none" stroke="#7c4fc4" stroke-width="3"/>
+<circle cx="151" cy="166" r="6" fill="#facc15"/></g>
+<path d="M144 232C234 196 260 174 322 202" fill="none" stroke="#8fd3ff" stroke-opacity=".5" stroke-dasharray="2 7"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="3.40s" begin="-2.20s" repeatCount="indefinite" path="M144 232C234 196 260 174 322 202"/></circle>
+<g class="float" style="animation-delay:-3.4s" opacity="0.55">
+<rect x="64" y="206" width="78" height="52" rx="7" fill="#efe9ff" stroke="#c084fc"/>
+<path d="M67 210l36 27l36-27" fill="none" stroke="#7c4fc4" stroke-width="3"/>
+<circle cx="103" cy="238" r="6" fill="#facc15"/></g>
+<path d="M582 206C626 200 652 184 668 158" fill="none" stroke="#6ee7b7" stroke-width="2.4"/><circle class="dot" r="4.2" fill="#6ee7b7" aria-hidden="true"><animateMotion dur="2.60s" begin="-0.00s" repeatCount="indefinite" path="M582 206C626 200 652 184 668 158"/></circle>
+<g class="float">
+<circle cx="714.0" cy="108.0" r="8" fill="#34b98a"/><circle cx="711.7" cy="122.2" r="8" fill="#34b98a"/><circle cx="705.2" cy="135.0" r="8" fill="#34b98a"/><circle cx="695.0" cy="145.2" r="8" fill="#34b98a"/><circle cx="682.2" cy="151.7" r="8" fill="#34b98a"/><circle cx="668.0" cy="154.0" r="8" fill="#34b98a"/><circle cx="653.8" cy="151.7" r="8" fill="#34b98a"/><circle cx="641.0" cy="145.2" r="8" fill="#34b98a"/><circle cx="630.8" cy="135.0" r="8" fill="#34b98a"/><circle cx="624.3" cy="122.2" r="8" fill="#34b98a"/><circle cx="622.0" cy="108.0" r="8" fill="#34b98a"/><circle cx="624.3" cy="93.8" r="8" fill="#34b98a"/><circle cx="630.8" cy="81.0" r="8" fill="#34b98a"/><circle cx="641.0" cy="70.8" r="8" fill="#34b98a"/><circle cx="653.8" cy="64.3" r="8" fill="#34b98a"/><circle cx="668.0" cy="62.0" r="8" fill="#34b98a"/><circle cx="682.2" cy="64.3" r="8" fill="#34b98a"/><circle cx="695.0" cy="70.8" r="8" fill="#34b98a"/><circle cx="705.2" cy="81.0" r="8" fill="#34b98a"/><circle cx="711.7" cy="93.8" r="8" fill="#34b98a"/>
+<circle cx="668" cy="108" r="46" fill="#34b98a"/><circle cx="668" cy="108" r="35" fill="#0f3d30"/><path d="M652 109l12 13l22-28" fill="none" stroke="#d1fae5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<line x1="20" y1="398" x2="740" y2="398" stroke="#2a3036"/>
+<text x="20" y="418" font-size="13" fill="#b9c3ca">Scene. Copies of one letter fly to the dial. Only one seal comes out.</text>
+</svg>
+</header>
+<main><section id="summary"><h2>Summary</h2><ul class="cards"><li><strong>1 of 32</strong><span>scores created by 32 requests with one key</span><small>make demo</small></li><li><strong>1,732</strong><span>incomes fit one stored score; version 1 left exactly 1</span><small>make demo</small></li><li><strong>0.7215</strong><span>AUC as served; the ceiling here is 0.7222</span><small>make demo</small></li><li><strong>0</strong><span>accounts, cards or secrets needed to run it</span><small>make up</small></li></ul></section><section id="design"><h2>How it works</h2><figure><div class="scroll" tabindex="0" role="group" aria-label="The rules never import a web framework or a database, so both sides run the same tested code."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 624" width="760" role="img" aria-labelledby="parts-t parts-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="parts-t">One core of rules serves the laptop and the cloud</title>
+<desc id="parts-d">A client calls FastAPI on the laptop or Lambda on AWS. Both call the same rules, which use a store port.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="624" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">One core of rules serves the laptop and the cloud</text>
+<g transform="translate(0 54)">
+<rect x="14" y="100" width="356" height="408" rx="16" fill="#a1a1aa" fill-opacity="0.05" stroke="#a1a1aa" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<rect x="390" y="100" width="356" height="408" rx="16" fill="#a1a1aa" fill-opacity="0.05" stroke="#a1a1aa" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+<path d="M314 66L314 84L160 84L160 146" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(160 146) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.34s" begin="-0.00s" repeatCount="indefinite" path="M314 66L314 84L160 84L160 146"/></circle>
+<path d="M446 66L446 84L600 84L600 146" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(600 146) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.34s" begin="-0.40s" repeatCount="indefinite" path="M446 66L446 84L600 84L600 146"/></circle>
+<path d="M160 212L160 246L252 246L252 278" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(252 278) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.26s" begin="-0.80s" repeatCount="indefinite" path="M160 212L160 246L252 246L252 278"/></circle>
+<path d="M600 212L600 246L508 246L508 278" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(508 278) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.26s" begin="-1.20s" repeatCount="indefinite" path="M600 212L600 246L508 246L508 278"/></circle>
+<path d="M252 356L252 390L160 390L160 424" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(160 424) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.29s" begin="-1.60s" repeatCount="indefinite" path="M252 356L252 390L160 390L160 424"/></circle>
+<path d="M508 356L508 390L600 390L600 424" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(600 424) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.29s" begin="-2.00s" repeatCount="indefinite" path="M508 356L508 390L600 390L600 424"/></circle>
+<text x="30" y="124" font-size="13.5" font-weight="700" fill="#a1a1aa" text-anchor="start">Your computer</text>
+<text x="406" y="124" font-size="13.5" font-weight="700" fill="#a1a1aa" text-anchor="start">AWS, optional</text>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="270" y="6" width="220" height="60" rx="12" fill="#14181b"/>
+<rect x="270" y="6" width="220" height="60" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="276" y="16" width="4" height="40" rx="2" fill="#f472b6"/>
+</g>
+<text x="290" y="32" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Client</text>
+<text x="290" y="51" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">browser, curl or a system</text>
+<path transform="translate(459 16) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="60" y="146" width="200" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="146" width="200" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="66" y="156" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="80" y="175" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">FastAPI</text>
+<text x="80" y="194" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">checks the client key</text>
+<path transform="translate(229 156) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="500" y="146" width="200" height="66" rx="12" fill="#14181b"/>
+<rect x="500" y="146" width="200" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="506" y="156" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="520" y="165.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">API Gateway,</text>
+<text x="520" y="184.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Lambda</text>
+<text x="520" y="203.5" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">IAM checks the caller</text>
+<path transform="translate(669 156) scale(.85)" d="M7 19a4 4 0 0 1-1-8 6 6 0 0 1 12-1 4.500 4.500 0 0 1 0 9z" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="180" y="278" width="400" height="78" rx="12" fill="#14181b"/>
+<rect x="180" y="278" width="400" height="78" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="186" y="288" width="4" height="58" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="200" y="313" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">HTTP rules and service</text>
+<text x="200" y="332" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">no framework, no database</text>
+<path transform="translate(549 288) scale(.85)" d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="60" y="424" width="200" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="424" width="200" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="66" y="434" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="80" y="453" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">SQLite file</text>
+<text x="80" y="472" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">signing key in a file</text>
+<path transform="translate(229 434) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="500" y="424" width="200" height="66" rx="12" fill="#14181b"/>
+<rect x="500" y="424" width="200" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="506" y="434" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="520" y="453" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">DynamoDB</text>
+<text x="520" y="472" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">signing key inside KMS</text>
+<path transform="translate(669 434) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="170.83" y="59" width="92.34" height="20" rx="6" fill="#0b0d0e"/>
+<text x="217" y="73.5" font-size="13" fill="#f2f4f3" text-anchor="middle">X-API-Key</text>
+<rect x="502.745" y="59" width="80.51" height="20" rx="6" fill="#0b0d0e"/>
+<text x="543" y="73.5" font-size="13" fill="#f2f4f3" text-anchor="middle">signed call</text>
+<rect x="149.53" y="251" width="68.94" height="20" rx="6" fill="#0b0d0e"/>
+<text x="184" y="265.5" font-size="13" fill="#f2f4f3" text-anchor="middle">respond()</text>
+<rect x="541.53" y="251" width="68.94" height="20" rx="6" fill="#0b0d0e"/>
+<text x="576" y="265.5" font-size="13" fill="#f2f4f3" text-anchor="middle">respond()</text>
+<rect x="143.095" y="365" width="81.81" height="20" rx="6" fill="#0b0d0e"/>
+<text x="184" y="379.5" font-size="13" fill="#f2f4f3" text-anchor="middle">ScoreStore</text>
+<rect x="535.095" y="365" width="81.81" height="20" rx="6" fill="#0b0d0e"/>
+<text x="576" y="379.5" font-size="13" fill="#f2f4f3" text-anchor="middle">ScoreStore</text>
+</g>
+<line x1="20" y1="588" x2="740" y2="588" stroke="#2a3036"/>
+<text x="20" y="608" font-size="13" fill="#b9c3ca">Containers (C4). Boxes are parts, arrows are calls. Left runs here; right is the optional AWS version, never applied.</text>
+</svg>
+</div><figcaption>The rules never import a web framework or a database, so both sides run the same tested code.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Networks fail after the work is done. The key turns the second request into a question about the first."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 604" width="760" role="img" aria-labelledby="retry-t retry-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="retry-t">The answer was lost, the client asked again, and still there is 1 score</title>
+<desc id="retry-d">The first answer gets lost. The retry has the same key; the store returns the first record, marked replayed.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="604" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">The answer was lost, the client asked again, and still there is 1 score</text>
+<g transform="translate(0 54)">
+<line x1="95" y1="46" x2="95" y2="498" stroke="#f472b6" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="285" y1="46" x2="285" y2="498" stroke="#c084fc" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="475" y1="46" x2="475" y2="498" stroke="#6ee7b7" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<line x1="665" y1="46" x2="665" y2="498" stroke="#38bdf8" stroke-opacity=".45" stroke-dasharray="3 5"/>
+<path d="M95 98L285 98" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(285 98) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-0.00s" repeatCount="indefinite" path="M95 98L285 98"/></circle>
+<path d="M285 144L475 144" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(475 144) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-0.40s" repeatCount="indefinite" path="M285 144L475 144"/></circle>
+<path d="M475 190L665 190" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(665 190) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-0.80s" repeatCount="indefinite" path="M475 190L665 190"/></circle>
+<path d="M665 236L475 236" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(475 236) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-1.20s" repeatCount="indefinite" path="M665 236L475 236"/></circle>
+<path d="M285 282L95 282" fill="none" stroke="#f87171" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(95 282) rotate(180)" fill="#f87171"/>
+<circle class="dot" r="4.2" fill="#f87171" aria-hidden="true"><animateMotion dur="2.71s" begin="-1.60s" repeatCount="indefinite" path="M285 282L95 282"/></circle>
+<path d="M95 328L285 328" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(285 328) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-2.00s" repeatCount="indefinite" path="M95 328L285 328"/></circle>
+<path d="M285 374L475 374" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(475 374) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-2.40s" repeatCount="indefinite" path="M285 374L475 374"/></circle>
+<path d="M665 420L475 420" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(475 420) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-2.80s" repeatCount="indefinite" path="M665 420L475 420"/></circle>
+<path d="M285 466L95 466" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(95 466) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.71s" begin="-3.20s" repeatCount="indefinite" path="M285 466L95 466"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="10" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="10" y="0" width="170" height="46" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="16" y="10" width="4" height="26" rx="2" fill="#f472b6"/>
+</g>
+<text x="30" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Client</text>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="200" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="200" y="0" width="170" height="46" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="206" y="10" width="4" height="26" rx="2" fill="#c084fc"/>
+</g>
+<text x="220" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">API</text>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="390" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="390" y="0" width="170" height="46" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect x="396" y="10" width="4" height="26" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="410" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Service</text>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="580" y="0" width="170" height="46" rx="12" fill="#14181b"/>
+<rect x="580" y="0" width="170" height="46" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="586" y="10" width="4" height="26" rx="2" fill="#38bdf8"/>
+</g>
+<text x="600" y="27.5" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Store</text>
+<rect x="137.59" y="73" width="104.82" height="20" rx="6" fill="#0b0d0e"/>
+<text x="190" y="87.5" font-size="13" fill="#f2f4f3" text-anchor="middle">POST + key A</text>
+<rect x="355.02" y="119" width="49.96" height="20" rx="6" fill="#0b0d0e"/>
+<text x="380" y="133.5" font-size="13" fill="#f2f4f3" text-anchor="middle">create</text>
+<rect x="526.755" y="165" width="86.49" height="20" rx="6" fill="#0b0d0e"/>
+<text x="570" y="179.5" font-size="13" fill="#f2f4f3" text-anchor="middle">insert if free</text>
+<rect x="545.02" y="211" width="49.96" height="20" rx="6" fill="#0b0d0e"/>
+<text x="570" y="225.5" font-size="13" fill="#f2f4f3" text-anchor="middle">stored</text>
+<rect x="151.37" y="257" width="77.26" height="20" rx="6" fill="#0b0d0e"/>
+<text x="190" y="271.5" font-size="13" fill="#f2f4f3" text-anchor="middle">201 is lost</text>
+<rect x="137.59" y="303" width="104.82" height="20" rx="6" fill="#0b0d0e"/>
+<text x="190" y="317.5" font-size="13" fill="#f2f4f3" text-anchor="middle">POST + key A</text>
+<rect x="355.02" y="349" width="49.96" height="20" rx="6" fill="#0b0d0e"/>
+<text x="380" y="363.5" font-size="13" fill="#f2f4f3" text-anchor="middle">create</text>
+<rect x="530.915" y="395" width="78.17" height="20" rx="6" fill="#0b0d0e"/>
+<text x="570" y="409.5" font-size="13" fill="#f2f4f3" text-anchor="middle">first record</text>
+<rect x="142.335" y="441" width="95.33" height="20" rx="6" fill="#0b0d0e"/>
+<text x="190" y="455.5" font-size="13" fill="#f2f4f3" text-anchor="middle">201, replayed</text>
+</g>
+<line x1="20" y1="568" x2="740" y2="568" stroke="#2a3036"/>
+<text x="20" y="588" font-size="13" fill="#b9c3ca">Sequence. Time runs down. Solid arrows are calls, dashed arrows are answers, red is a failure.</text>
+</svg>
+</div><figcaption>Networks fail after the work is done. The key turns the second request into a question about the first.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Version 1 deleted the row, so a delayed retry stored the person again."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 494" width="760" role="img" aria-labelledby="life-t life-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="life-t">An erased score stays blocked until day 90, so a late retry cannot revive it</title>
+<desc id="life-d">Free becomes stored by a create. Stored becomes blocked by an erase. Both end after 90 days as free.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="494" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">An erased score stays blocked until day 90, so a late retry cannot revive it</text>
+<g transform="translate(0 54)">
+<path d="M97 150L97 68L500 68" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(500 68) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="6.93s" begin="-0.00s" repeatCount="indefinite" path="M97 150L97 68L500 68"/></circle>
+<path d="M500 90.8L300 90.8L300 172.8L230 172.8" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(230 172.8) rotate(180)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="5.03s" begin="-0.40s" repeatCount="indefinite" path="M500 90.8L300 90.8L300 172.8L230 172.8"/></circle>
+<path d="M610 106L610 290" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(610 290) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.63s" begin="-0.80s" repeatCount="indefinite" path="M610 106L610 290"/></circle>
+<path d="M500 328L135 328L135 226" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(135 226) rotate(-90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="6.67s" begin="-1.20s" repeatCount="indefinite" path="M500 328L135 328L135 226"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="40" y="150" width="190" height="76" rx="12" fill="#14181b"/>
+<rect x="40" y="150" width="190" height="76" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="46" y="160" width="4" height="56" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="60" y="184" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Free</text>
+<text x="60" y="203" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">no record, or expired</text>
+<path transform="translate(199 160) scale(.85)" d="M12 3a9 9 0 1 0 .01 0M12 7v5l4 3" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="500" y="30" width="220" height="76" rx="12" fill="#14181b"/>
+<rect x="500" y="30" width="220" height="76" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="506" y="40" width="4" height="56" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="520" y="64" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Stored</text>
+<text x="520" y="83" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">score, reasons, dates</text>
+<path transform="translate(689 40) scale(.85)" d="M4 13l5 5L20 6" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="500" y="290" width="220" height="76" rx="12" fill="#14181b"/>
+<rect x="500" y="290" width="220" height="76" rx="12" fill="#f87171" fill-opacity="0.13" stroke="#f87171" stroke-width="1.4"/>
+<rect x="506" y="300" width="4" height="56" rx="2" fill="#f87171"/>
+</g>
+<text x="520" y="324" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Erased</text>
+<text x="520" y="343" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">only ids and dates are left</text>
+<path transform="translate(689 300) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="500" y="252" font-size="14" font-weight="400" fill="#f87171" text-anchor="start">a retry gets 410</text>
+<rect x="258.245" y="43" width="80.51" height="20" rx="6" fill="#0b0d0e"/>
+<text x="298.5" y="57.5" font-size="13" fill="#f2f4f3" text-anchor="middle">create: 201</text>
+<rect x="354.415" y="95.8" width="91.17" height="20" rx="6" fill="#0b0d0e"/>
+<text x="400" y="110.3" font-size="13" fill="#f2f4f3" text-anchor="middle">90 days: 404</text>
+<rect x="617" y="188" width="76.35" height="20" rx="6" fill="#0b0d0e"/>
+<text x="655.175" y="202.5" font-size="13" fill="#f2f4f3" text-anchor="middle">erase: 204</text>
+<rect x="287.19" y="303" width="60.62" height="20" rx="6" fill="#0b0d0e"/>
+<text x="317.5" y="317.5" font-size="13" fill="#f2f4f3" text-anchor="middle">90 days</text>
+</g>
+<line x1="20" y1="458" x2="740" y2="458" stroke="#2a3036"/>
+<text x="20" y="478" font-size="13" fill="#b9c3ca">State. Boxes are states, arrows are events. The code on an arrow is the HTTP answer.</text>
+</svg>
+</div><figcaption>Version 1 deleted the row, so a delayed retry stored the person again.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="What is not kept cannot leak. What is kept says little about one person."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 544" width="760" role="img" aria-labelledby="privacy-t privacy-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="privacy-t">The four inputs never reach the store</title>
+<desc id="privacy-d">Inputs feed the model and a signature. The store holds the rounded score, reason names and the signature.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="544" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">The four inputs never reach the store</text>
+<g transform="translate(0 54)">
+<path d="M315 72L315 104L190 104L190 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.70s" begin="-0.00s" repeatCount="indefinite" path="M315 72L315 104L190 104L190 136"/></circle>
+<path d="M445 72L445 104L570 104L570 136" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(570 136) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.70s" begin="-0.40s" repeatCount="indefinite" path="M445 72L445 104L570 104L570 136"/></circle>
+<path d="M190 212L190 270" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 270) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.80s" repeatCount="indefinite" path="M190 212L190 270"/></circle>
+<path d="M190 336L190 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(190 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M190 336L190 366"/></circle>
+<path d="M320 303L505 303L505 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(505 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="3.54s" begin="-1.60s" repeatCount="indefinite" path="M320 303L505 303L505 366"/></circle>
+<path d="M596 212L596 366" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(596 366) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.20s" begin="-2.00s" repeatCount="indefinite" path="M596 212L596 366"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="250" y="6" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="250" y="6" width="260" height="66" rx="12" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-width="1.4"/>
+<rect x="256" y="16" width="4" height="46" rx="2" fill="#f472b6"/>
+</g>
+<text x="270" y="35" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Inputs in memory</text>
+<text x="270" y="54" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">income, debt, history, delays</text>
+<path transform="translate(479 16) scale(.85)" d="M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="60" y="136" width="260" height="76" rx="12" fill="#14181b"/>
+<rect x="60" y="136" width="260" height="76" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="1.4"/>
+<rect x="66" y="146" width="4" height="56" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="80" y="170" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Model</text>
+<text x="80" y="189" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">logistic regression from JSON</text>
+<path transform="translate(289 146) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="440" y="136" width="260" height="76" rx="12" fill="#14181b"/>
+<rect x="440" y="136" width="260" height="76" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="446" y="146" width="4" height="56" rx="2" fill="#bef264"/>
+</g>
+<text x="460" y="170" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Signature (HMAC)</text>
+<text x="460" y="189" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">a hash that needs a secret key</text>
+<path transform="translate(669 146) scale(.85)" d="M8 11a4 4 0 1 0 .01 0M11 12l9-9M17 6l3 3M14 9l2 2" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="60" y="270" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="270" width="260" height="66" rx="12" fill="#bef264" fill-opacity="0.13" stroke="#bef264" stroke-width="1.4"/>
+<rect x="66" y="280" width="4" height="46" rx="2" fill="#bef264"/>
+</g>
+<text x="80" y="299" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Round to 2 decimals</text>
+<text x="80" y="318" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">many people share one score</text>
+<path transform="translate(289 280) scale(.85)" d="M12 2l8 3v6c0 6-4 9-8 11-4-2-8-5-8-11V5zM8 12l3 3 5-6" fill="none" stroke="#bef264" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="440" y="366" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="440" y="366" width="260" height="66" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="2.6"/>
+<rect x="446" y="376" width="4" height="46" rx="2" fill="#38bdf8"/>
+</g>
+<text x="460" y="395" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Store, 90 days</text>
+<text x="460" y="414" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">score, reason names, signature</text>
+<path transform="translate(669 376) scale(.85)" d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.7s">
+<rect x="60" y="366" width="260" height="66" rx="12" fill="#14181b"/>
+<rect x="60" y="366" width="260" height="66" rx="12" fill="#c084fc" fill-opacity="0.13" stroke="#c084fc" stroke-width="1.4"/>
+<rect x="66" y="376" width="4" height="46" rx="2" fill="#c084fc"/>
+</g>
+<text x="80" y="395" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Answer</text>
+<text x="80" y="414" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">score and reasons in words</text>
+<path transform="translate(289 376) scale(.85)" d="M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="215.895" y="109" width="53.21" height="20" rx="6" fill="#0b0d0e"/>
+<text x="242.5" y="123.5" font-size="13" fill="#f2f4f3" text-anchor="middle">values</text>
+<rect x="490.895" y="109" width="53.21" height="20" rx="6" fill="#0b0d0e"/>
+<text x="517.5" y="123.5" font-size="13" fill="#f2f4f3" text-anchor="middle">values</text>
+<rect x="197" y="231" width="83.76" height="20" rx="6" fill="#0b0d0e"/>
+<text x="238.88" y="245.5" font-size="13" fill="#f2f4f3" text-anchor="middle">exact score</text>
+<rect x="363.21" y="278" width="98.58" height="20" rx="6" fill="#0b0d0e"/>
+<text x="412.5" y="292.5" font-size="13" fill="#f2f4f3" text-anchor="middle">rounded score</text>
+<rect x="603" y="279" width="64.78" height="20" rx="6" fill="#0b0d0e"/>
+<text x="635.39" y="293.5" font-size="13" fill="#f2f4f3" text-anchor="middle">32 bytes</text>
+</g>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#2a3036"/>
+<text x="20" y="528" font-size="13" fill="#b9c3ca">Data flow. Follow one request down. The left path ends in the answer, the right path ends in the store.</text>
+</svg>
+</div><figcaption>What is not kept cannot leak. What is kept says little about one person.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="The model file is public in this repository, so the exact score is as sensitive as the inputs."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 274" width="760" role="img" aria-labelledby="leak-t leak-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="leak-t">With 6 decimals the score names 1 income; with 2 decimals 1,732 incomes fit</title>
+<desc id="leak-d">Bars: six decimals leave 1 income, three leave 174, two leave 1,732.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="274" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">With 6 decimals the score names 1 income; with 2 decimals 1,732 incomes fit</text>
+<g transform="translate(0 54)">
+<text x="20" y="30" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">6 decimals</text>
+<rect class="breathe" x="150" y="14" width="2" height="22" rx="5" fill="#f87171" fill-opacity="0.85"/>
+<text x="160" y="30" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">1</text>
+<text x="20" y="64" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">3 decimals</text>
+<rect class="breathe" x="150" y="48" width="50.2309" height="22" rx="5" fill="#fb923c" fill-opacity="0.85"/>
+<text x="208.231" y="64" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">174</text>
+<text x="20" y="98" font-size="13.5" font-weight="400" fill="#b9c3ca" text-anchor="start">2 decimals</text>
+<rect class="breathe" x="150" y="82" width="500" height="22" rx="5" fill="#6ee7b7" fill-opacity="0.85"/>
+<text x="658" y="98" font-size="13.5" font-weight="700" fill="#f2f4f3" text-anchor="start">1,732</text>
+<text x="20" y="146" font-size="14.5" font-weight="400" fill="#b9c3ca" text-anchor="start">The price: AUC falls from 0.7221 to 0.7215.</text>
+</g>
+<line x1="20" y1="238" x2="740" y2="238" stroke="#2a3036"/>
+<text x="20" y="258" font-size="13" fill="#b9c3ca">Measured result. Longer is safer. An attacker with the public model tries every whole income up to 60,000.</text>
+</svg>
+</div><figcaption>The model file is public in this repository, so the exact score is as sensitive as the inputs.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="An erase empties score, reasons and fingerprint; ids and dates stay until day 90."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" role="img" aria-labelledby="record-t record-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="record-t">The store has 8 fields, and none holds an input</title>
+<desc id="record-d">client: who asked; part of the key, so nobody reads a foreign score; id: a signature of client and idempotency key; created_at: seconds since 1970; expires_at: 90 days later; the code checks it on every read; fingerprint: signature of the inputs; empty after an erase; score: 2 decimals; empty after an erase; model_version: which weights gave the score; reasons: names of the inputs that raised the risk</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="350" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">The store has 8 fields, and none holds an input</text>
+<g transform="translate(0 54)">
+<rect x="20" y="4" width="720" height="236" rx="12" fill="#14181b" stroke="#38bdf8" stroke-width="1.4"/>
+<rect class="wave" x="20" y="4" width="720" height="32" rx="12" fill="#38bdf8" fill-opacity="0.2"/>
+<text x="34" y="25" font-size="14.5" font-weight="700" fill="#f2f4f3" text-anchor="start">score record</text>
+<text x="34" y="57" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">client</text>
+<text x="726" y="57" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">who asked; part of the key, so nobody reads a foreign score</text>
+<text x="34" y="81" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">id</text>
+<text x="726" y="81" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">a signature of client and idempotency key</text>
+<text x="34" y="105" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">created_at</text>
+<text x="726" y="105" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">seconds since 1970</text>
+<text x="34" y="129" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">expires_at</text>
+<text x="726" y="129" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">90 days later; the code checks it on every read</text>
+<text x="34" y="153" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">fingerprint</text>
+<text x="726" y="153" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">signature of the inputs; empty after an erase</text>
+<text x="34" y="177" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">score</text>
+<text x="726" y="177" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">2 decimals; empty after an erase</text>
+<text x="34" y="201" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">model_version</text>
+<text x="726" y="201" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">which weights gave the score</text>
+<text x="34" y="225" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">reasons</text>
+<text x="726" y="225" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="end">names of the inputs that raised the risk</text>
+</g>
+<line x1="20" y1="314" x2="740" y2="314" stroke="#2a3036"/>
+<text x="20" y="334" font-size="13" fill="#b9c3ca">Data model. Left is the field, right is its purpose. The same record lives in SQLite and in DynamoDB.</text>
+</svg>
+</div><figcaption>An erase empties score, reasons and fingerprint; ids and dates stay until day 90.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="The design is right for this model and wrong for many others. The figure says where it ends."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" role="img" aria-labelledby="choose-t choose-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="choose-t">JSON is enough while the model is a weighted sum</title>
+<desc id="choose-d">Weighted sum: JSON. Trees or networks: ONNX. Heavy traffic or graphics cards: a model server.</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="434" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">JSON is enough while the model is a weighted sum</text>
+<g transform="translate(0 54)">
+<path d="M330 55L480 55" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(480 55) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.14s" begin="-0.00s" repeatCount="indefinite" path="M330 55L480 55"/></circle>
+<path d="M185 90L185 140" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(185 140) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-0.40s" repeatCount="indefinite" path="M185 90L185 140"/></circle>
+<path d="M330 175L480 175" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(480 175) rotate(0)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="2.14s" begin="-0.80s" repeatCount="indefinite" path="M330 175L480 175"/></circle>
+<path d="M185 210L185 254" fill="none" stroke="#a9bdd3" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M0 0L-10 -5L-10 5z" transform="translate(185 254) rotate(90)" fill="#a9bdd3"/>
+<circle class="dot" r="4.2" fill="#a9bdd3" aria-hidden="true"><animateMotion dur="1.80s" begin="-1.20s" repeatCount="indefinite" path="M185 210L185 254"/></circle>
+<g class="wave" style="animation-delay:0.45s">
+<rect x="40" y="20" width="290" height="70" rx="12" fill="#14181b"/>
+<rect x="40" y="20" width="290" height="70" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="46" y="30" width="4" height="50" rx="2" fill="#fb923c"/>
+</g>
+<text x="60" y="51" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Is the model a weighted sum?</text>
+<text x="60" y="70" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">for example logistic regression</text>
+<g class="wave" style="animation-delay:0.9s">
+<rect x="40" y="140" width="290" height="70" rx="12" fill="#14181b"/>
+<rect x="40" y="140" width="290" height="70" rx="12" fill="#fb923c" fill-opacity="0.13" stroke="#fb923c" stroke-width="1.4"/>
+<rect x="46" y="150" width="4" height="50" rx="2" fill="#fb923c"/>
+</g>
+<text x="60" y="171" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Does it fit in the function?</text>
+<text x="60" y="190" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">size, memory and answer time</text>
+<g class="wave" style="animation-delay:1.35s">
+<rect x="480" y="20" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="480" y="20" width="250" height="70" rx="12" fill="#6ee7b7" fill-opacity="0.13" stroke="#6ee7b7" stroke-width="2.6"/>
+<rect x="486" y="30" width="4" height="50" rx="2" fill="#6ee7b7"/>
+</g>
+<text x="500" y="51" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">JSON and plain Python</text>
+<text x="500" y="70" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">readable in a code review</text>
+<path transform="translate(699 30) scale(.85)" d="M5 2h10l4 4v16H5zM15 2v4h4M8 11h8M8 15h8M8 19h5" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:1.8s">
+<rect x="480" y="140" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="480" y="140" width="250" height="70" rx="12" fill="#38bdf8" fill-opacity="0.13" stroke="#38bdf8" stroke-width="1.4"/>
+<rect x="486" y="150" width="4" height="50" rx="2" fill="#38bdf8"/>
+</g>
+<text x="500" y="171" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">ONNX file and runtime</text>
+<text x="500" y="190" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">one more library to patch</text>
+<path transform="translate(699 150) scale(.85)" d="M5 5l14 2-7 12zM5 3a2 2 0 1 0 .01 0M19 5a2 2 0 1 0 .01 0M12 17a2 2 0 1 0 .01 0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="wave" style="animation-delay:2.25s">
+<rect x="60" y="254" width="250" height="70" rx="12" fill="#14181b"/>
+<rect x="60" y="254" width="250" height="70" rx="12" fill="#a1a1aa" fill-opacity="0.13" stroke="#a1a1aa" stroke-width="1.4"/>
+<rect x="66" y="264" width="4" height="50" rx="2" fill="#a1a1aa"/>
+</g>
+<text x="80" y="285" font-size="15" font-weight="700" fill="#f2f4f3" text-anchor="start">Model server</text>
+<text x="80" y="304" font-size="13" font-weight="400" fill="#b9c3ca" text-anchor="start">always on, so it always costs</text>
+<path transform="translate(279 264) scale(.85)" d="M7 19a4 4 0 0 1-1-8 6 6 0 0 1 12-1 4.500 4.500 0 0 1 0 9z" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="387.885" y="30" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="405" y="44.5" font-size="13" fill="#f2f4f3" text-anchor="middle">yes</text>
+<rect x="192" y="105" width="26.82" height="20" rx="6" fill="#0b0d0e"/>
+<text x="205.41" y="119.5" font-size="13" fill="#f2f4f3" text-anchor="middle">no</text>
+<rect x="387.885" y="150" width="34.23" height="20" rx="6" fill="#0b0d0e"/>
+<text x="405" y="164.5" font-size="13" fill="#f2f4f3" text-anchor="middle">yes</text>
+<rect x="192" y="222" width="26.82" height="20" rx="6" fill="#0b0d0e"/>
+<text x="205.41" y="236.5" font-size="13" fill="#f2f4f3" text-anchor="middle">no</text>
+</g>
+<line x1="20" y1="398" x2="740" y2="398" stroke="#2a3036"/>
+<text x="20" y="418" font-size="13" fill="#b9c3ca">Decision. Answer the questions from top to bottom. The green box is the choice of this repository.</text>
+</svg>
+</div><figcaption>The design is right for this model and wrong for many others. The figure says where it ends.</figcaption></figure><figure><div class="scroll" tabindex="0" role="group" aria-label="Each row is a named test in tests/test_service.py or tests/test_http.py."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 508" width="760" role="img" aria-labelledby="defects-t defects-d" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="defects-t">9 faults of version 1, each with a test that failed first</title>
+<desc id="defects-d">Two clients, same key: before shared one score, now two scores; Retry after 90 days: before 201, then 404, now a new score; Read a foreign score: before 200, now 404; Erase a foreign score: before deleted it, now changes nothing; Late retry after erase: before stored it again, now 410; Guess income from hash: before 4,322 tries, now needs the secret key; Broken base64 body: before 500, now 400; Same name twice in JSON: before accepted, now 400; Number with 5,000 digits: before 500, now 400</desc>
+<style>
+.wave{animation:wave 7s ease-in-out infinite}@keyframes wave{0%,30%,100%{opacity:1}15%{opacity:.62}}
+.breathe{animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.72}}
+.float{animation:float 6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}
+.twinkle{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.still .wave,.still .breathe,.still .float,.still .twinkle{animation:none}.still .dot{display:none}
+@media (prefers-reduced-motion:reduce){.wave,.breathe,.float,.twinkle{animation:none}.dot{display:none}}
+</style>
+<rect width="760" height="508" rx="18" fill="#0b0d0e"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#f2f4f3">9 faults of version 1, each with a test that failed first</text>
+<g transform="translate(0 54)">
+<rect x="12" y="36" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-0.00s" repeatCount="indefinite" path="M446 55L516 55"/></circle>
+<rect x="12" y="76" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-0.50s" repeatCount="indefinite" path="M446 95L516 95"/></circle>
+<rect x="12" y="116" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-1.00s" repeatCount="indefinite" path="M446 135L516 135"/></circle>
+<rect x="12" y="156" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-1.50s" repeatCount="indefinite" path="M446 175L516 175"/></circle>
+<rect x="12" y="196" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-2.00s" repeatCount="indefinite" path="M446 215L516 215"/></circle>
+<rect x="12" y="236" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-2.50s" repeatCount="indefinite" path="M446 255L516 255"/></circle>
+<rect x="12" y="276" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-3.00s" repeatCount="indefinite" path="M446 295L516 295"/></circle>
+<rect x="12" y="316" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-3.50s" repeatCount="indefinite" path="M446 335L516 335"/></circle>
+<rect x="12" y="356" width="736" height="35" rx="9" fill="#14181b"/>
+<circle class="dot" r="4.2" fill="#8fd3ff" aria-hidden="true"><animateMotion dur="5.00s" begin="-4.00s" repeatCount="indefinite" path="M446 375L516 375"/></circle>
+<text x="20" y="22" font-size="14" font-weight="700" fill="#b9c3ca" text-anchor="start">What we tried</text>
+<text x="300" y="22" font-size="14" font-weight="700" fill="#f87171" text-anchor="start">Version 1</text>
+<text x="530" y="22" font-size="14" font-weight="700" fill="#6ee7b7" text-anchor="start">Now</text>
+<text x="24" y="60" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Two clients, same key</text>
+<text x="300" y="60" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">shared one score</text>
+<text x="530" y="60" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">two scores</text>
+<text x="24" y="100" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Retry after 90 days</text>
+<text x="300" y="100" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">201, then 404</text>
+<text x="530" y="100" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">a new score</text>
+<text x="24" y="140" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Read a foreign score</text>
+<text x="300" y="140" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">200</text>
+<text x="530" y="140" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">404</text>
+<text x="24" y="180" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Erase a foreign score</text>
+<text x="300" y="180" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">deleted it</text>
+<text x="530" y="180" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">changes nothing</text>
+<text x="24" y="220" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Late retry after erase</text>
+<text x="300" y="220" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">stored it again</text>
+<text x="530" y="220" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">410</text>
+<text x="24" y="260" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Guess income from hash</text>
+<text x="300" y="260" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">4,322 tries</text>
+<text x="530" y="260" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">needs the secret key</text>
+<text x="24" y="300" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Broken base64 body</text>
+<text x="300" y="300" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">500</text>
+<text x="530" y="300" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+<text x="24" y="340" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Same name twice in JSON</text>
+<text x="300" y="340" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">accepted</text>
+<text x="530" y="340" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+<text x="24" y="380" font-size="14.5" font-weight="400" fill="#f2f4f3" text-anchor="start">Number with 5,000 digits</text>
+<text x="300" y="380" font-size="14.5" font-weight="400" fill="#fca5a5" text-anchor="start">500</text>
+<text x="530" y="380" font-size="14.5" font-weight="400" fill="#6ee7b7" text-anchor="start">400</text>
+</g>
+<line x1="20" y1="472" x2="740" y2="472" stroke="#2a3036"/>
+<text x="20" y="492" font-size="13" fill="#b9c3ca">Before and after. One attempt per row. Red is version 1, green is the behaviour now.</text>
+</svg>
+</div><figcaption>Each row is a named test in tests/test_service.py or tests/test_http.py.</figcaption></figure></section><section id="simulator"><h2>Try to find the income</h2><!-- The simulator: the reader plays the attacker who stole the store and knows the public model. -->
+<!-- {"version":"1.0.0","intercept":-1.829013046,"features":[{"name":"income_monthly","mean":4513.329076,"scale":2389.064509,"weight":-0.08960657967,"minimum":0,"maximum":1000000,"reason":"Lower monthly income than the average customer"},{"name":"debt_ratio","mean":0.3333969254,"scale":0.1775113101,"weight":0.4130183252,"minimum":0,"maximum":5,"reason":"Higher debt compared with income than the average customer"},{"name":"months_as_customer","mean":90.21833333,"scale":51.66785845,"weight":-0.3274510024,"minimum":0,"maximum":1200,"reason":"Shorter history as a customer than the average"},{"name":"late_payments_12m","mean":0.9521333333,"scale":0.9288570659,"weight":0.4869766739,"minimum":0,"maximum":12,"reason":"More late payments in the last 12 months than the average customer"}],"metrics":{"auc":0.7221,"brier":0.1212,"base_rate":0.1598}} is replaced by tools/build_docs.py with the weights that the API serves. -->
+<script type="application/json" id="model">{"version":"1.0.0","intercept":-1.829013046,"features":[{"name":"income_monthly","mean":4513.329076,"scale":2389.064509,"weight":-0.08960657967,"minimum":0,"maximum":1000000,"reason":"Lower monthly income than the average customer"},{"name":"debt_ratio","mean":0.3333969254,"scale":0.1775113101,"weight":0.4130183252,"minimum":0,"maximum":5,"reason":"Higher debt compared with income than the average customer"},{"name":"months_as_customer","mean":90.21833333,"scale":51.66785845,"weight":-0.3274510024,"minimum":0,"maximum":1200,"reason":"Shorter history as a customer than the average"},{"name":"late_payments_12m","mean":0.9521333333,"scale":0.9288570659,"weight":0.4869766739,"minimum":0,"maximum":12,"reason":"More late payments in the last 12 months than the average customer"}],"metrics":{"auc":0.7221,"brier":0.1212,"base_rate":0.1598}}</script>
+<p>You stole the store. It holds a score, and the model file is public. You also know the debt, the history and the late
+  payments of this person. Can you compute the income?</p>
+<div class="panel" id="attack">
+  <div>
+    <label>Real income of the person: <output id="income-value"></output>
+      <input type="range" id="income" min="500" max="20000" step="1" value="4321"></label>
+    <label>Decimals in the stored score: <output id="decimals-value"></output>
+      <input type="range" id="decimals" min="1" max="6" step="1" value="6"></label>
+    <label>Share of income that goes to debts: <output id="debt-value"></output>
+      <input type="range" id="debt" min="0" max="1" step="0.01" value="0.3"></label>
+    <label>Late payments in 12 months: <output id="late-value"></output>
+      <input type="range" id="late" min="0" max="12" step="1" value="1"></label>
+  </div>
+  <div>
+    <p>Stored score: <output id="stored"></output></p>
+    <!-- The green area holds every income that fits the stored score. -->
+    <svg viewBox="0 0 400 92" role="img" aria-label="Range of incomes that fit the stored score">
+      <rect x="0" y="30" width="400" height="26" rx="8" fill="#22303a"/>
+      <rect id="range" x="0" y="30" width="4" height="26" rx="4" fill="#6ee7b7"/>
+      <path id="real" d="M-6 14h12l-6 12z" fill="#facc15"/>
+      <text x="0" y="82" fill="#b9c3ca" font-size="15">0</text>
+      <text x="400" y="82" fill="#b9c3ca" font-size="15" text-anchor="end">60,000</text>
+    </svg>
+    <p id="verdict" role="status" aria-live="polite"></p>
+  </div>
+</div>
+</section><section id="code"><h2>The code, line by line</h2><p class="why" role="status" aria-live="polite">Open a file, then point at a line or use the arrow keys.</p><details><summary>src/scoring_api/service.py</summary><ol class="code"><li tabindex="-1" data-why="compare_digest compares two texts without revealing where they differ." value="16"><code>import hmac</code></li><li tabindex="-1" data-why="JSON gives one exact text for a set of values." value="19"><code>import json</code></li><li tabindex="-1" data-why="Callable describes the clock, which tests replace." value="22"><code>from collections.abc import Callable, Mapping</code></li><li tabindex="-1" data-why="Records are plain data that any store can save." value="25"><code>from dataclasses import dataclass</code></li><li tabindex="-1" data-why="Protocol describes the store by its methods, not by a parent class." value="28"><code>from typing import Protocol</code></li><li tabindex="-1" data-why="UUID is the standard format for ids that must never repeat." value="31"><code>from uuid import UUID</code></li><li tabindex="-1" data-why="The named failures of this service." value="34"><code>from .errors import KeyReused, ScoreErased, ScoreNotFound</code></li><li tabindex="-1" data-why="The model is passed in, so a test can use a tiny one." value="37"><code>from .model import Model</code></li><li tabindex="-1" data-why="Ninety days: long enough for a complaint, short enough to limit a leak." value="40"><code>RETENTION_SECONDS = 90 * 24 * 3600</code></li><li tabindex="-1" data-why="Two decimals: with six, the score alone gives the income back (docs/adr/0007)." value="42"><code>SCORE_DECIMALS = 2</code></li><li tabindex="-1" data-why="This is everything the service remembers about a request; no input value is in it." value="46"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="This is everything the service remembers about a request; no input value is in it." value="47"><code>class Record:</code></li><li tabindex="-1" data-why="The owner; part of the storage key, so another client cannot even look it up." value="51"><code>    client: str</code></li><li tabindex="-1" data-why="Public id of the score." value="53"><code>    id: str</code></li><li tabindex="-1" data-why="When it was created, in seconds since 1970." value="55"><code>    created_at: int</code></li><li tabindex="-1" data-why="When it stops being visible." value="57"><code>    expires_at: int</code></li><li tabindex="-1" data-why="Proof that a retry carries the same inputs; empty after an erase." value="59"><code>    fingerprint: str = &quot;&quot;</code></li><li tabindex="-1" data-why="Rounded probability; None means erased." value="61"><code>    score: float | None = None</code></li><li tabindex="-1" data-why="The weights that produced the score." value="63"><code>    model_version: str = &quot;&quot;</code></li><li tabindex="-1" data-why="Names of the factors that raised the risk, strongest first." value="65"><code>    reasons: tuple[str, ...] = ()</code></li><li tabindex="-1" data-why="An HMAC is a hash with a key. The rules only call it, so the key can live in a file or inside AWS KMS." value="69"><code>type Mac = Callable[[bytes], bytes]</code></li><li tabindex="-1" data-why="A port is the shape the rules need; an adapter is the code that fits it." value="73"><code>class ScoreStore(Protocol):</code></li><li tabindex="-1" data-why="One atomic step: &quot;look, then write&quot; would let two retries both write." value="77"><code>    def put_if_free(self, record: Record, now: int) -&gt; Record | None:</code></li><li tabindex="-1" data-why="A protocol has no body; the adapters have it." value="80"><code>        ...</code></li><li tabindex="-1" data-why="The client is part of the question, so ownership cannot be forgotten." value="83"><code>    def get(self, client: str, score_id: str) -&gt; Record | None:</code></li><li tabindex="-1" data-why="A protocol has no body; the adapters have it." value="86"><code>        ...</code></li><li tabindex="-1" data-why="Erasing keeps an empty record, so a late retry finds it." value="89"><code>    def erase(self, client: str, score_id: str) -&gt; None:</code></li><li tabindex="-1" data-why="A protocol has no body; the adapters have it." value="92"><code>        ...</code></li><li tabindex="-1" data-why="The class holds what stays the same between requests." value="96"><code>class ScoringService:</code></li><li tabindex="-1" data-why="Everything from outside comes in here, so tests need no patches." value="100"><code>    def __init__(self, model: Model, store: ScoreStore, mac: Mac, clock: Callable[[], float]) -&gt; None:</code></li><li tabindex="-1" data-why="The weights and the input rules." value="103"><code>        self.model = model</code></li><li tabindex="-1" data-why="Private, because only the rules may talk to the store." value="105"><code>        self._store = store</code></li><li tabindex="-1" data-why="The keyed hash; the rules never see its key." value="107"><code>        self._mac = mac</code></li><li tabindex="-1" data-why="The clock is a function, so a test can jump 90 days." value="109"><code>        self._clock = clock</code></li><li tabindex="-1" data-why="One keyed hash serves two purposes, kept apart by the first item of the list." value="112"><code>    def _sign(self, *parts: object) -&gt; bytes:</code></li><li tabindex="-1" data-why="A JSON list keeps the borders between parts: [&quot;ab&quot;,&quot;c&quot;] differs from [&quot;a&quot;,&quot;bc&quot;]." value="115"><code>        text = json.dumps(parts, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;))</code></li><li tabindex="-1" data-why="The same parts always give the same 32 bytes." value="117"><code>        return self._mac(text.encode())</code></li><li tabindex="-1" data-why="The main use case." value="120"><code>    def create(self, client: str, key: UUID, inputs: object) -&gt; tuple[Record, bool]:</code></li><li tabindex="-1" data-why="Bad inputs stop here, before anything is stored." value="123"><code>        values = self.model.validate(inputs)</code></li><li tabindex="-1" data-why="The client is inside the hash, so two clients with one key get two ids." value="125"><code>        score_id = str(UUID(bytes=self._sign(&quot;id&quot;, client, str(key))[:16], version=4))</code></li><li tabindex="-1" data-why="One reading of the clock, so both dates agree." value="127"><code>        now = int(self._clock())</code></li><li tabindex="-1" data-why="The record is complete before the store sees it." value="129"><code>        fresh = Record(</code></li><li tabindex="-1" data-why="The owner of the score." value="131"><code>            client=client,</code></li><li tabindex="-1" data-why="The same key gives the same id, which is how a retry is noticed." value="133"><code>            id=score_id,</code></li><li tabindex="-1" data-why="The start of the 90 days." value="135"><code>            created_at=now,</code></li><li tabindex="-1" data-why="The end of the 90 days." value="137"><code>            expires_at=now + RETENTION_SECONDS,</code></li><li tabindex="-1" data-why="The inputs themselves are never stored, only this keyed hash." value="139"><code>            fingerprint=self._sign(&quot;inputs&quot;, client, values).hex(),</code></li><li tabindex="-1" data-why="Rounded before storing, so the exact value exists nowhere." value="141"><code>            score=round(self.model.score(values), SCORE_DECIMALS),</code></li><li tabindex="-1" data-why="Needed to explain the score after the next release." value="143"><code>            model_version=self.model.version,</code></li><li tabindex="-1" data-why="Names only, for the same reason as the rounding." value="145"><code>            reasons=self.model.reasons(values),</code></li><li tabindex="-1" data-why="The store decides in one step whether this id is free." value="148"><code>        existing = self._store.put_if_free(fresh, now)</code></li><li tabindex="-1" data-why="Nothing was there: this is the first request." value="150"><code>        if existing is None:</code></li><li tabindex="-1" data-why="False means &quot;not a retry&quot;." value="152"><code>            return fresh, False</code></li><li tabindex="-1" data-why="An erased score stays erased, even when a delayed retry arrives." value="154"><code>        if existing.score is None:</code></li><li tabindex="-1" data-why="The client gets a clear answer instead of a new score." value="156"><code>            raise ScoreErased(&quot;this score was erased; use a new key for a new score&quot;)</code></li><li tabindex="-1" data-why="compare_digest takes the same time for any difference, so timing reveals nothing." value="158"><code>        if not hmac.compare_digest(existing.fingerprint, fresh.fingerprint):</code></li><li tabindex="-1" data-why="The first score is kept; the client must fix its key." value="160"><code>            raise KeyReused(&quot;this idempotency-key was already used with other features&quot;)</code></li><li tabindex="-1" data-why="True means &quot;you have seen this answer before&quot;." value="162"><code>        return existing, True</code></li><li tabindex="-1" data-why="Reading never changes anything." value="165"><code>    def read(self, client: str, score_id: str) -&gt; Record:</code></li><li tabindex="-1" data-why="The store answers only for this client." value="168"><code>        record = self._store.get(client, score_id)</code></li><li tabindex="-1" data-why="Databases delete expired rows late (DynamoDB can take days), so the date is checked here." value="170"><code>        if record is None or record.score is None or record.expires_at &lt;= self._clock():</code></li><li tabindex="-1" data-why="One message for missing, expired, erased and &quot;belongs to somebody else&quot;." value="172"><code>            raise ScoreNotFound(&quot;score not found&quot;)</code></li><li tabindex="-1" data-why="Visible and owned by the caller." value="174"><code>        return record</code></li><li tabindex="-1" data-why="Erasing twice is fine: the wish of the client is already true." value="177"><code>    def erase(self, client: str, score_id: str) -&gt; None:</code></li><li tabindex="-1" data-why="The client is part of the key, so a foreign id matches nothing." value="180"><code>        self._store.erase(client, score_id)</code></li><li tabindex="-1" data-why="The response is built in one place, so both adapters answer the same." value="183"><code>    def public(self, record: Record) -&gt; Mapping[str, object]:</code></li><li tabindex="-1" data-why="The fingerprint and the client name stay inside." value="186"><code>        return {</code></li><li tabindex="-1" data-why="Needed to read or erase the score later." value="188"><code>            &quot;id&quot;: record.id,</code></li><li tabindex="-1" data-why="Probability of late payment, two decimals." value="190"><code>            &quot;score&quot;: record.score,</code></li><li tabindex="-1" data-why="Sentences that a person can read." value="192"><code>            &quot;reasons&quot;: self.model.explain(record.reasons),</code></li><li tabindex="-1" data-why="Which weights were used." value="194"><code>            &quot;model_version&quot;: record.model_version,</code></li><li tabindex="-1" data-why="Dates let the client plan its own storage." value="196"><code>            &quot;created_at&quot;: record.created_at,</code></li><li tabindex="-1" data-why="After this moment the id answers 404." value="198"><code>            &quot;expires_at&quot;: record.expires_at,</code></li></ol></details><details><summary>src/scoring_api/model.py</summary><ol class="code"><li tabindex="-1" data-why="The model file is plain JSON, which can be read in a review and cannot run code." value="13"><code>import json</code></li><li tabindex="-1" data-why="exp turns the weighted sum into a probability." value="16"><code>import math</code></li><li tabindex="-1" data-why="Mapping accepts any dictionary-like input without allowing changes to it." value="19"><code>from collections.abc import Mapping</code></li><li tabindex="-1" data-why="Frozen records keep the weights from changing while the service runs." value="22"><code>from dataclasses import dataclass</code></li><li tabindex="-1" data-why="Path finds the file next to this module, wherever the package is installed." value="25"><code>from pathlib import Path</code></li><li tabindex="-1" data-why="Bad inputs are reported with the named error of this project." value="28"><code>from .errors import InvalidInput</code></li><li tabindex="-1" data-why="The model travels inside the package, so code and weights are always released together." value="31"><code>MODEL_FILE = Path(__file__).with_name(&quot;model.json&quot;)</code></li><li tabindex="-1" data-why="frozen=True: a weight that changes at run time would make scores impossible to explain." value="35"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="frozen=True: a weight that changes at run time would make scores impossible to explain." value="36"><code>class Feature:</code></li><li tabindex="-1" data-why="The name used in the request; order never matters." value="40"><code>    name: str</code></li><li tabindex="-1" data-why="Average in the training data; subtracting it makes &quot;average customer&quot; equal zero." value="42"><code>    mean: float</code></li><li tabindex="-1" data-why="Standard deviation (the usual distance from the average) in the training data." value="44"><code>    scale: float</code></li><li tabindex="-1" data-why="Effect on risk of one standard deviation; positive raises the risk." value="46"><code>    weight: float</code></li><li tabindex="-1" data-why="Smallest accepted value; below it the model has never seen data." value="48"><code>    minimum: float</code></li><li tabindex="-1" data-why="Largest accepted value, for the same reason." value="50"><code>    maximum: float</code></li><li tabindex="-1" data-why="Sentence shown when this input raises the risk." value="52"><code>    reason: str</code></li><li tabindex="-1" data-why="The whole model is one value that can be passed around and compared." value="56"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="The whole model is one value that can be passed around and compared." value="57"><code>class Model:</code></li><li tabindex="-1" data-why="Stored with each score, so an old score can be explained with the right weights." value="61"><code>    version: str</code></li><li tabindex="-1" data-why="The sum for a customer who is average in everything." value="63"><code>    intercept: float</code></li><li tabindex="-1" data-why="Inputs in the order of the training data." value="65"><code>    features: tuple[Feature, ...]</code></li><li tabindex="-1" data-why="A class method, because loading creates the object." value="68"><code>    @classmethod</code></li><li tabindex="-1" data-why="A class method, because loading creates the object." value="69"><code>    def load(cls, path: Path = MODEL_FILE) -&gt; &quot;Model&quot;:</code></li><li tabindex="-1" data-why="UTF-8 is named because Windows would guess another encoding." value="72"><code>        raw = json.loads(path.read_text(encoding=&quot;utf-8&quot;))</code></li><li tabindex="-1" data-why="A missing or extra field in the file fails here, at start, not on a customer." value="74"><code>        features = tuple(Feature(**item) for item in raw[&quot;features&quot;])</code></li><li tabindex="-1" data-why="The metrics in the file are for people and are not needed to score." value="76"><code>        return cls(raw[&quot;version&quot;], raw[&quot;intercept&quot;], features)</code></li><li tabindex="-1" data-why="Inputs come from outside, so nothing about them is trusted." value="79"><code>    def validate(self, inputs: object) -&gt; dict[str, float]:</code></li><li tabindex="-1" data-why="A list in the wrong order would give a wrong score with no error, so only names are accepted." value="82"><code>        if not isinstance(inputs, Mapping):</code></li><li tabindex="-1" data-why="The message says what to send." value="84"><code>            raise InvalidInput(&quot;&#x27;features&#x27; must be an object with named values&quot;)</code></li><li tabindex="-1" data-why="The names that the model needs." value="86"><code>        expected = {feature.name for feature in self.features}</code></li><li tabindex="-1" data-why="A missing name cannot be guessed; an extra one may be sensitive data sent by mistake." value="88"><code>        if set(inputs) != expected:</code></li><li tabindex="-1" data-why="Sorted names make the message the same on every run." value="90"><code>            missing, extra = sorted(expected - set(inputs)), sorted(map(str, set(inputs) - expected))</code></li><li tabindex="-1" data-why="Only names are repeated, never values, because messages end up in logs." value="92"><code>            raise InvalidInput(f&quot;missing features {missing}, unknown features {extra[:5]}&quot;)</code></li><li tabindex="-1" data-why="Then each value is checked on its own." value="94"><code>        return {feature.name: self._number(feature, inputs[feature.name]) for feature in self.features}</code></li><li tabindex="-1" data-why="One value, one rule set; static because it needs no weights." value="97"><code>    @staticmethod</code></li><li tabindex="-1" data-why="One value, one rule set; static because it needs no weights." value="98"><code>    def _number(feature: Feature, value: object) -&gt; float:</code></li><li tabindex="-1" data-why="Python counts True as the number 1, so booleans are refused first." value="101"><code>        if isinstance(value, bool) or not isinstance(value, int | float):</code></li><li tabindex="-1" data-why="&quot;0.3&quot; as text is refused too: silent conversion hides client bugs." value="103"><code>            raise InvalidInput(f&quot;&#x27;{feature.name}&#x27; must be a number&quot;)</code></li><li tabindex="-1" data-why="NaN (not a number) fails every comparison, so this line refuses it as well." value="105"><code>        if not feature.minimum &lt;= value &lt;= feature.maximum:</code></li><li tabindex="-1" data-why="The accepted range is public, so it can be part of the message." value="107"><code>            raise InvalidInput(f&quot;&#x27;{feature.name}&#x27; must be between {feature.minimum:g} and {feature.maximum:g}&quot;)</code></li><li tabindex="-1" data-why="Adding 0.0 turns -0.0 into 0.0, so equal inputs always have equal fingerprints." value="109"><code>        return float(value) + 0.0</code></li><li tabindex="-1" data-why="The effect of each input is needed twice: for the score and for the reasons." value="112"><code>    def _effects(self, values: Mapping[str, float]) -&gt; dict[str, float]:</code></li><li tabindex="-1" data-why="Scale first, then weigh: this is what the training code did too." value="115"><code>        return {f.name: f.weight * (values[f.name] - f.mean) / f.scale for f in self.features}</code></li><li tabindex="-1" data-why="The score is a probability, so it can be compared with a limit set by the business." value="118"><code>    def score(self, values: Mapping[str, float]) -&gt; float:</code></li><li tabindex="-1" data-why="The sum starts from the average customer." value="121"><code>        total = self.intercept + sum(self._effects(values).values())</code></li><li tabindex="-1" data-why="The logistic function squeezes any number into the range from 0 to 1." value="123"><code>        return 1 / (1 + math.exp(-total))</code></li><li tabindex="-1" data-why="A refused person has the right to a reason, and a linear model can give the true one." value="126"><code>    def reasons(self, values: Mapping[str, float]) -&gt; tuple[str, ...]:</code></li><li tabindex="-1" data-why="The size of an effect would reveal the input itself, so only names leave this method." value="129"><code>        raised = {name: effect for name, effect in self._effects(values).items() if effect &gt; 0}</code></li><li tabindex="-1" data-why="Equal effects are ordered by name, so the answer never depends on chance." value="131"><code>        return tuple(sorted(raised, key=lambda name: (-raised[name], name)))</code></li><li tabindex="-1" data-why="The sentences live in the model file, next to the weights that they explain." value="134"><code>    def explain(self, names: tuple[str, ...]) -&gt; list[dict[str, str]]:</code></li><li tabindex="-1" data-why="A quick index by name." value="137"><code>        texts = {feature.name: feature.reason for feature in self.features}</code></li><li tabindex="-1" data-why="A name from an older model may be gone, so the name itself is the fallback." value="139"><code>        return [{&quot;feature&quot;: name, &quot;reason&quot;: texts.get(name, name)} for name in names]</code></li></ol></details><details><summary>src/scoring_api/http_rules.py</summary><ol class="code"><li tabindex="-1" data-why="JSON is the format of requests and responses." value="13"><code>import json</code></li><li tabindex="-1" data-why="Logs go to the standard output, where a laptop and Lambda both collect them." value="16"><code>import logging</code></li><li tabindex="-1" data-why="perf_counter measures durations and never jumps with the wall clock." value="19"><code>import time</code></li><li tabindex="-1" data-why="Mapping promises that the headers are only read." value="22"><code>from collections.abc import Mapping</code></li><li tabindex="-1" data-why="A reply is plain data, so each adapter can translate it." value="25"><code>from dataclasses import dataclass, field</code></li><li tabindex="-1" data-why="HTTPStatus gives the official name of each code." value="28"><code>from http import HTTPStatus</code></li><li tabindex="-1" data-why="UUID also checks the format of keys and ids." value="31"><code>from uuid import UUID</code></li><li tabindex="-1" data-why="The named failures and what the client must do about them." value="34"><code>from .errors import InvalidInput, KeyReused, ScoreErased, ScoreNotFound, ScoringError</code></li><li tabindex="-1" data-why="The rules behind the routes." value="37"><code>from .service import ScoringService</code></li><li tabindex="-1" data-why="One logger with a fixed name, so an operator can filter it." value="40"><code>log = logging.getLogger(&quot;scoring&quot;)</code></li><li tabindex="-1" data-why="A valid request has fewer than 200 bytes; 8 KiB stops a flood of data early." value="42"><code>MAX_BODY_BYTES = 8 * 1024</code></li><li tabindex="-1" data-why="The only place where failures become numbers." value="44"><code>STATUS: dict[type[ScoringError], int] = {</code></li><li tabindex="-1" data-why="The client can repair the request." value="46"><code>    InvalidInput: 400,</code></li><li tabindex="-1" data-why="Missing, expired or owned by somebody else." value="48"><code>    ScoreNotFound: 404,</code></li><li tabindex="-1" data-why="The key already has another meaning." value="50"><code>    KeyReused: 409,</code></li><li tabindex="-1" data-why="It existed and will not come back." value="52"><code>    ScoreErased: 410,</code></li><li tabindex="-1" data-why="Frozen, because a reply must not change after it was logged." value="57"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="Frozen, because a reply must not change after it was logged." value="58"><code>class Reply:</code></li><li tabindex="-1" data-why="The status code tells the client what to do next." value="62"><code>    status: int</code></li><li tabindex="-1" data-why="Content for the client; None means an empty body." value="64"><code>    body: Mapping[str, object] | None = None</code></li><li tabindex="-1" data-why="Extra headers beside the content type." value="66"><code>    headers: Mapping[str, str] = field(default_factory=dict)</code></li><li tabindex="-1" data-why="The media type depends on the kind of answer." value="69"><code>    @property</code></li><li tabindex="-1" data-why="The media type depends on the kind of answer." value="70"><code>    def media_type(self) -&gt; str:</code></li><li tabindex="-1" data-why="RFC 9457 defines one format for errors in all HTTP APIs." value="73"><code>        return &quot;application/problem+json&quot; if self.status &gt;= 400 else &quot;application/json&quot;</code></li><li tabindex="-1" data-why="Both adapters need the same text." value="76"><code>    def text(self) -&gt; str:</code></li><li tabindex="-1" data-why="An empty body is an empty text, not the word &quot;null&quot;." value="79"><code>        return &quot;&quot; if self.body is None else json.dumps(self.body, separators=(&quot;,&quot;, &quot;:&quot;))</code></li><li tabindex="-1" data-why="Errors have one shape, so a client needs one piece of code to read them." value="83"><code>def _problem(status: int, detail: str) -&gt; Reply:</code></li><li tabindex="-1" data-why="The title is the standard phrase; the detail is ours." value="86"><code>    return Reply(status, {&quot;title&quot;: HTTPStatus(status).phrase, &quot;status&quot;: status, &quot;detail&quot;: detail})</code></li><li tabindex="-1" data-why="json.loads would keep the last of two equal names and drop the first in silence." value="90"><code>def _unique(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:</code></li><li tabindex="-1" data-why="Later pairs overwrite earlier ones here." value="93"><code>    result = dict(pairs)</code></li><li tabindex="-1" data-why="A shorter result means that something was overwritten." value="95"><code>    if len(result) != len(pairs):</code></li><li tabindex="-1" data-why="Two values for one input: nobody can know which one was meant." value="97"><code>        raise InvalidInput(&quot;a name appears twice in the body&quot;)</code></li><li tabindex="-1" data-why="Every name was unique." value="99"><code>    return result</code></li><li tabindex="-1" data-why="The body is text from a stranger until this function has read it." value="103"><code>def _features(body: bytes) -&gt; object:</code></li><li tabindex="-1" data-why="Several different failures can come out of one line of parsing." value="106"><code>    try:</code></li><li tabindex="-1" data-why="The hook sees every object, also nested ones." value="108"><code>        payload = json.loads(body, object_pairs_hook=_unique)</code></li><li tabindex="-1" data-why="ValueError covers bad JSON, bad UTF-8 and numbers with thousands of digits." value="110"><code>    except (ValueError, RecursionError) as error:</code></li><li tabindex="-1" data-why="The original error stays attached for the log." value="112"><code>        raise InvalidInput(&quot;the body is not valid JSON&quot;) from error</code></li><li tabindex="-1" data-why="A list or a number is valid JSON but not a request." value="114"><code>    if not isinstance(payload, dict):</code></li><li tabindex="-1" data-why="The message names the shape that was expected." value="116"><code>        raise InvalidInput(&quot;the body must be an object&quot;)</code></li><li tabindex="-1" data-why="A missing field becomes None, which the model refuses with a clear message." value="118"><code>    return payload.get(&quot;features&quot;)</code></li><li tabindex="-1" data-why="The key comes from the client, so its format is checked here." value="122"><code>def _key(text: str | None) -&gt; UUID:</code></li><li tabindex="-1" data-why="A missing value and a bad value need the same repair." value="125"><code>    try:</code></li><li tabindex="-1" data-why="UUID() accepts 32 hexadecimal digits, with or without dashes." value="127"><code>        return UUID(text or &quot;&quot;)</code></li><li tabindex="-1" data-why="The library raises ValueError for any other text." value="129"><code>    except ValueError as error:</code></li><li tabindex="-1" data-why="A counter such as &quot;1&quot; repeats sooner or later; a random UUID does not." value="131"><code>        raise InvalidInput(&quot;the idempotency-key header must be a UUID, new for each decision&quot;) from error</code></li><li tabindex="-1" data-why="The routes: three verbs on one kind of thing." value="135"><code>def _route(service: ScoringService, method: str, path: str, client: str, key: str | None, body: bytes) -&gt; Reply:</code></li><li tabindex="-1" data-why="&quot;/scores/abc&quot; becomes [&quot;scores&quot;, &quot;abc&quot;]." value="138"><code>    parts = path.strip(&quot;/&quot;).split(&quot;/&quot;)</code></li><li tabindex="-1" data-why="Create a score." value="140"><code>    if (method, parts) == (&quot;POST&quot;, [&quot;scores&quot;]):</code></li><li tabindex="-1" data-why="The key is required: without it a retry would create a second decision." value="142"><code>        record, repeated = service.create(client, _key(key), _features(body))</code></li><li tabindex="-1" data-why="The header lets the client see that this was a repeat; the body is the same." value="144"><code>        return Reply(201, service.public(record), {&quot;idempotency-replayed&quot;: str(repeated).lower()})</code></li><li tabindex="-1" data-why="The other two routes need an id." value="146"><code>    if len(parts) == 2 and parts[0] == &quot;scores&quot; and method in (&quot;GET&quot;, &quot;DELETE&quot;):</code></li><li tabindex="-1" data-why="An id in another format cannot exist, so it is simply not found." value="148"><code>        try:</code></li><li tabindex="-1" data-why="str() gives the one spelling used in the store." value="150"><code>            score_id = str(UUID(parts[1]))</code></li><li tabindex="-1" data-why="The text was not a UUID." value="152"><code>        except ValueError as error:</code></li><li tabindex="-1" data-why="The same answer as for an unknown id." value="154"><code>            raise ScoreNotFound(&quot;score not found&quot;) from error</code></li><li tabindex="-1" data-why="Read one score." value="156"><code>        if method == &quot;GET&quot;:</code></li><li tabindex="-1" data-why="The service checks owner and expiry." value="158"><code>            return Reply(200, service.public(service.read(client, score_id)))</code></li><li tabindex="-1" data-why="Erase one score." value="160"><code>        service.erase(client, score_id)</code></li><li tabindex="-1" data-why="204 has no body; it is the same for a known and an unknown id." value="162"><code>        return Reply(204)</code></li><li tabindex="-1" data-why="There is no route that lists scores, on purpose (docs/adr/0004)." value="164"><code>    return _problem(404, &quot;route not found&quot;)</code></li><li tabindex="-1" data-why="The only function that the adapters call." value="168"><code>def respond(</code></li><li tabindex="-1" data-why="The rules, already connected to a store." value="170"><code>    service: ScoringService,</code></li><li tabindex="-1" data-why="The HTTP verb in capitals." value="172"><code>    method: str,</code></li><li tabindex="-1" data-why="The path without the query part." value="174"><code>    path: str,</code></li><li tabindex="-1" data-why="The authenticated caller, or None when nobody was recognised." value="176"><code>    client: str | None,</code></li><li tabindex="-1" data-why="The value of the idempotency-key header, or None." value="178"><code>    key: str | None,</code></li><li tabindex="-1" data-why="The raw bytes of the request body." value="180"><code>    body: bytes,</code></li><li tabindex="-1" data-why="Measure the whole request." value="184"><code>    started = time.perf_counter()</code></li><li tabindex="-1" data-why="Every failure must end as a reply, never as a broken connection." value="186"><code>    try:</code></li><li tabindex="-1" data-why="Unknown callers learn nothing else." value="188"><code>        if client is None:</code></li><li tabindex="-1" data-why="The adapter could not prove who is calling." value="190"><code>            reply = _problem(401, &quot;send a valid client key&quot;)</code></li><li tabindex="-1" data-why="Size is checked before parsing, because parsing is what costs." value="192"><code>        elif len(body) &gt; MAX_BODY_BYTES:</code></li><li tabindex="-1" data-why="The limit is part of the message." value="194"><code>            reply = _problem(413, f&quot;the body may have at most {MAX_BODY_BYTES} bytes&quot;)</code></li><li tabindex="-1" data-why="The normal case." value="196"><code>        else:</code></li><li tabindex="-1" data-why="Find the route and run it." value="198"><code>            reply = _route(service, method, path, client, key, body)</code></li><li tabindex="-1" data-why="Expected failures have a status in the table." value="200"><code>    except ScoringError as error:</code></li><li tabindex="-1" data-why="Our own messages hold names and limits, never input values." value="202"><code>        reply = _problem(STATUS[type(error)], str(error))</code></li><li tabindex="-1" data-why="Anything else is our fault; the wide net is right only at this outer border." value="204"><code>    except Exception:</code></li><li tabindex="-1" data-why="The stack trace is for us, not for the client." value="206"><code>        log.exception(&quot;unhandled error&quot;)</code></li><li tabindex="-1" data-why="No detail leaves the service." value="208"><code>        reply = _problem(500, &quot;internal error&quot;)</code></li><li tabindex="-1" data-why="Milliseconds with one decimal are enough to see a slow request." value="210"><code>    elapsed = round((time.perf_counter() - started) * 1000, 1)</code></li><li tabindex="-1" data-why="The path would hold the score id, so only its first part is logged." value="212"><code>    known = path.strip(&quot;/&quot;).split(&quot;/&quot;)[0] == &quot;scores&quot;</code></li><li tabindex="-1" data-why="An unknown path is text from a stranger, so it is not repeated either." value="214"><code>    route = f&quot;{method} /scores&quot; if known else &quot;other&quot;</code></li><li tabindex="-1" data-why="One JSON line per request; inputs and scores never appear in it." value="216"><code>    line = {&quot;route&quot;: route, &quot;status&quot;: reply.status, &quot;ms&quot;: elapsed, &quot;model&quot;: service.model.version}</code></li><li tabindex="-1" data-why="Log tools read JSON without extra rules." value="218"><code>    log.info(json.dumps(line))</code></li><li tabindex="-1" data-why="Hand the answer to the adapter." value="220"><code>    return reply</code></li></ol></details><details><summary>src/scoring_api/store_sqlite.py</summary><ol class="code"><li tabindex="-1" data-why="Reasons are a short list, stored as JSON text." value="12"><code>import json</code></li><li tabindex="-1" data-why="The driver is part of Python, so nothing has to be installed." value="15"><code>import sqlite3</code></li><li tabindex="-1" data-why="A context manager closes the connection even when a query fails." value="18"><code>from collections.abc import Iterator</code></li><li tabindex="-1" data-why="contextmanager turns the function below into a `with` block." value="21"><code>from contextlib import contextmanager</code></li><li tabindex="-1" data-why="Path accepts Windows and Unix paths." value="24"><code>from pathlib import Path</code></li><li tabindex="-1" data-why="The record that travels between rules and stores." value="27"><code>from .service import Record</code></li><li tabindex="-1" data-why="The table is created on first use, so there is no separate setup step." value="30"><code>SCHEMA = &quot;&quot;&quot;</code></li><li tabindex="-1" data-why="One statement decides and writes, so two retries cannot both win." value="47"><code>INSERT = &quot;&quot;&quot;</code></li><li tabindex="-1" data-why="The class name says which database is behind the port." value="59"><code>class SqliteStore:</code></li><li tabindex="-1" data-why="The file may be in a folder that does not exist yet." value="63"><code>    def __init__(self, path: Path) -&gt; None:</code></li><li tabindex="-1" data-why="Remember the path; connections are opened per operation." value="66"><code>        self._path = path</code></li><li tabindex="-1" data-why="The first run has no data folder." value="68"><code>        path.parent.mkdir(parents=True, exist_ok=True)</code></li><li tabindex="-1" data-why="Create the table inside a normal connection." value="70"><code>        with self._connect() as connection:</code></li><li tabindex="-1" data-why="WAL lets readers continue while one request writes." value="72"><code>            connection.execute(&quot;PRAGMA journal_mode = WAL&quot;)</code></li><li tabindex="-1" data-why="Several statements at once need executescript." value="74"><code>            connection.executescript(SCHEMA)</code></li><li tabindex="-1" data-why="A connection per operation is simple and safe with threads; SQLite opens in microseconds." value="77"><code>    @contextmanager</code></li><li tabindex="-1" data-why="A connection per operation is simple and safe with threads; SQLite opens in microseconds." value="78"><code>    def _connect(self) -&gt; Iterator[sqlite3.Connection]:</code></li><li tabindex="-1" data-why="Ten seconds of patience when another request is writing." value="81"><code>        connection = sqlite3.connect(self._path, timeout=10)</code></li><li tabindex="-1" data-why="Rows with names keep the code independent of column order." value="83"><code>        connection.row_factory = sqlite3.Row</code></li><li tabindex="-1" data-why="finally runs even when the query fails." value="85"><code>        try:</code></li><li tabindex="-1" data-why="The connection as a context manages the transaction, not the closing." value="87"><code>            with connection:</code></li><li tabindex="-1" data-why="The caller runs its statements here." value="89"><code>                yield connection</code></li><li tabindex="-1" data-why="Without this, Windows could not delete the file later." value="91"><code>        finally:</code></li><li tabindex="-1" data-why="Give the file handle back." value="93"><code>            connection.close()</code></li><li tabindex="-1" data-why="The heart of safe retries." value="96"><code>    def put_if_free(self, record: Record, now: int) -&gt; Record | None:</code></li><li tabindex="-1" data-why="Named values keep SQL and data apart, which also stops SQL injection." value="99"><code>        values = {**vars(record), &quot;reasons&quot;: json.dumps(record.reasons), &quot;now&quot;: now}</code></li><li tabindex="-1" data-why="Both statements share one transaction." value="101"><code>        with self._connect() as connection:</code></li><li tabindex="-1" data-why="Take the write lock first, so nothing changes between the two statements." value="103"><code>            connection.execute(&quot;BEGIN IMMEDIATE&quot;)</code></li><li tabindex="-1" data-why="One changed row means that this request won." value="105"><code>            if connection.execute(INSERT, values).rowcount == 1:</code></li><li tabindex="-1" data-why="SQLite has no automatic expiry, so each new score sweeps out the dead ones." value="107"><code>                connection.execute(&quot;DELETE FROM scores WHERE expires_at &lt;= ?&quot;, (now,))</code></li><li tabindex="-1" data-why="None is the sign for &quot;it was free&quot;." value="109"><code>                return None</code></li><li tabindex="-1" data-why="Somebody was first; read that row under the same lock." value="111"><code>            return self._read(connection, record.client, record.id)</code></li><li tabindex="-1" data-why="Shared by put_if_free and get." value="114"><code>    @staticmethod</code></li><li tabindex="-1" data-why="Shared by put_if_free and get." value="115"><code>    def _read(connection: sqlite3.Connection, client: str, score_id: str) -&gt; Record | None:</code></li><li tabindex="-1" data-why="Both parts of the key are required, so ownership cannot be skipped." value="118"><code>        query = &quot;SELECT * FROM scores WHERE client = ? AND id = ?&quot;</code></li><li tabindex="-1" data-why="At most one row can match a primary key." value="120"><code>        row = connection.execute(query, (client, score_id)).fetchone()</code></li><li tabindex="-1" data-why="No row, no record." value="122"><code>        if row is None:</code></li><li tabindex="-1" data-why="The rules decide what a missing record means." value="124"><code>            return None</code></li><li tabindex="-1" data-why="The list comes back from JSON as a tuple, like in a new record." value="126"><code>        return Record(**{**dict(row), &quot;reasons&quot;: tuple(json.loads(row[&quot;reasons&quot;]))})</code></li><li tabindex="-1" data-why="A plain read needs no write lock." value="129"><code>    def get(self, client: str, score_id: str) -&gt; Record | None:</code></li><li tabindex="-1" data-why="The connection closes at the end of the block." value="132"><code>        with self._connect() as connection:</code></li><li tabindex="-1" data-why="The same reader as above." value="134"><code>            return self._read(connection, client, score_id)</code></li><li tabindex="-1" data-why="The row stays, without anything about the person." value="137"><code>    def erase(self, client: str, score_id: str) -&gt; None:</code></li><li tabindex="-1" data-why="Empty values, because the columns are NOT NULL." value="140"><code>        query = &quot;UPDATE scores SET score = NULL, fingerprint = &#x27;&#x27;, reasons = &#x27;[]&#x27; WHERE client = ? AND id = ?&quot;</code></li><li tabindex="-1" data-why="A foreign or unknown id changes zero rows, and that is fine." value="142"><code>        with self._connect() as connection:</code></li><li tabindex="-1" data-why="The values are parameters, never part of the SQL text." value="144"><code>            connection.execute(query, (client, score_id))</code></li></ol></details><details><summary>src/scoring_api/store_dynamo.py</summary><ol class="code"><li tabindex="-1" data-why="DynamoDB refuses floats, so the score travels as a decimal number." value="12"><code>from decimal import Decimal</code></li><li tabindex="-1" data-why="TYPE_CHECKING is not used: the table arrives from outside, so boto3 is never imported here." value="15"><code>from typing import Any</code></li><li tabindex="-1" data-why="botocore raises this error when a condition fails; it is installed with boto3." value="18"><code>from botocore.exceptions import ClientError</code></li><li tabindex="-1" data-why="The record that travels between rules and stores." value="21"><code>from .service import Record</code></li><li tabindex="-1" data-why="The class name says which database is behind the port." value="25"><code>class DynamoStore:</code></li><li tabindex="-1" data-why="boto3 builds its classes at run time and has no types, so Any is the honest type." value="29"><code>    def __init__(self, table: Any) -&gt; None:</code></li><li tabindex="-1" data-why="The caller chooses region and credentials." value="32"><code>        self._table = table</code></li><li tabindex="-1" data-why="Client and id form one key, so a foreign id leads nowhere and load spreads over partitions." value="35"><code>    @staticmethod</code></li><li tabindex="-1" data-why="Client and id form one key, so a foreign id leads nowhere and load spreads over partitions." value="36"><code>    def _key(client: str, score_id: str) -&gt; str:</code></li><li tabindex="-1" data-why="The id has a fixed length at the end, so two pairs can never give the same text." value="39"><code>        return f&quot;{client}#{score_id}&quot;</code></li><li tabindex="-1" data-why="The heart of safe retries, in one network call." value="42"><code>    def put_if_free(self, record: Record, now: int) -&gt; Record | None:</code></li><li tabindex="-1" data-why="Copy the fields and add the key." value="45"><code>        item = {**vars(record), &quot;pk&quot;: self._key(record.client, record.id), &quot;reasons&quot;: list(record.reasons)}</code></li><li tabindex="-1" data-why="str first: Decimal(0.27) would store the long binary fraction." value="47"><code>        item[&quot;score&quot;] = Decimal(str(record.score))</code></li><li tabindex="-1" data-why="A refused condition is a normal answer here." value="49"><code>        try:</code></li><li tabindex="-1" data-why="The call that writes." value="51"><code>            self._table.put_item(</code></li><li tabindex="-1" data-why="The whole record." value="53"><code>                Item=item,</code></li><li tabindex="-1" data-why="Free means missing, or dead but not yet swept by DynamoDB." value="55"><code>                ConditionExpression=&quot;attribute_not_exists(pk) OR expires_at &lt;= :now&quot;,</code></li><li tabindex="-1" data-why="The clock of the service, not of the database." value="57"><code>                ExpressionAttributeValues={&quot;:now&quot;: now},</code></li><li tabindex="-1" data-why="Return the existing item with the refusal, so no second read can race with an expiry." value="59"><code>                ReturnValuesOnConditionCheckFailure=&quot;ALL_OLD&quot;,</code></li><li tabindex="-1" data-why="Every AWS failure arrives as the same class." value="62"><code>        except ClientError as error:</code></li><li tabindex="-1" data-why="Throttling or missing permission must not look like a retry." value="64"><code>            if error.response[&quot;Error&quot;][&quot;Code&quot;] != &quot;ConditionalCheckFailedException&quot;:</code></li><li tabindex="-1" data-why="Let the HTTP layer answer 500 and log it." value="66"><code>                raise</code></li><li tabindex="-1" data-why="The answer uses the low-level format, for example {&quot;S&quot;: &quot;text&quot;}." value="68"><code>            return self._record(self._plain(error.response[&quot;Item&quot;]))</code></li><li tabindex="-1" data-why="The write was accepted, so the id was free." value="70"><code>        return None</code></li><li tabindex="-1" data-why="The resource interface converts types for us, except inside errors." value="73"><code>    @staticmethod</code></li><li tabindex="-1" data-why="The resource interface converts types for us, except inside errors." value="74"><code>    def _plain(item: dict[str, Any]) -&gt; dict[str, Any]:</code></li><li tabindex="-1" data-why="Imported here, because only this rare path needs it." value="77"><code>        from boto3.dynamodb.types import TypeDeserializer</code></li><li tabindex="-1" data-why="One converter for all fields." value="80"><code>        convert = TypeDeserializer().deserialize</code></li><li tabindex="-1" data-why="Field by field, because the item itself has no type mark." value="82"><code>        return {name: convert(value) for name, value in item.items()}</code></li><li tabindex="-1" data-why="The reverse of the conversion in put_if_free." value="85"><code>    @staticmethod</code></li><li tabindex="-1" data-why="The reverse of the conversion in put_if_free." value="86"><code>    def _record(item: dict[str, Any]) -&gt; Record:</code></li><li tabindex="-1" data-why="An erased item has no score field." value="89"><code>        score = item.get(&quot;score&quot;)</code></li><li tabindex="-1" data-why="The storage key is not part of the record." value="91"><code>        return Record(</code></li><li tabindex="-1" data-why="Owner of the score." value="93"><code>            client=item[&quot;client&quot;],</code></li><li tabindex="-1" data-why="Public id of the score." value="95"><code>            id=item[&quot;id&quot;],</code></li><li tabindex="-1" data-why="Numbers come back as Decimal." value="97"><code>            created_at=int(item[&quot;created_at&quot;]),</code></li><li tabindex="-1" data-why="Same for the end date." value="99"><code>            expires_at=int(item[&quot;expires_at&quot;]),</code></li><li tabindex="-1" data-why="Missing after an erase." value="101"><code>            fingerprint=item.get(&quot;fingerprint&quot;, &quot;&quot;),</code></li><li tabindex="-1" data-why="None keeps its meaning: erased." value="103"><code>            score=None if score is None else float(score),</code></li><li tabindex="-1" data-why="Which weights were used." value="105"><code>            model_version=item[&quot;model_version&quot;],</code></li><li tabindex="-1" data-why="A tuple, as in a new record." value="107"><code>            reasons=tuple(item.get(&quot;reasons&quot;, ())),</code></li><li tabindex="-1" data-why="A read right after a write must see it, so eventual consistency is not enough." value="111"><code>    def get(self, client: str, score_id: str) -&gt; Record | None:</code></li><li tabindex="-1" data-why="A consistent read costs twice an eventual one and avoids a false 404." value="114"><code>        answer = self._table.get_item(Key={&quot;pk&quot;: self._key(client, score_id)}, ConsistentRead=True)</code></li><li tabindex="-1" data-why="Without an item the answer has no &quot;Item&quot; field." value="116"><code>        return self._record(answer[&quot;Item&quot;]) if &quot;Item&quot; in answer else None</code></li><li tabindex="-1" data-why="The item stays, without anything about the person." value="119"><code>    def erase(self, client: str, score_id: str) -&gt; None:</code></li><li tabindex="-1" data-why="A missing item is a normal case." value="122"><code>        try:</code></li><li tabindex="-1" data-why="One call, so there is no moment with half an erase." value="124"><code>            self._table.update_item(</code></li><li tabindex="-1" data-why="The client is part of the key." value="126"><code>                Key={&quot;pk&quot;: self._key(client, score_id)},</code></li><li tabindex="-1" data-why="`score` and `reasons` go away with the fingerprint." value="128"><code>                UpdateExpression=&quot;REMOVE score, fingerprint, reasons&quot;,</code></li><li tabindex="-1" data-why="Without this condition an unknown id would create an empty item." value="130"><code>                ConditionExpression=&quot;attribute_exists(pk)&quot;,</code></li><li tabindex="-1" data-why="Every AWS failure arrives as the same class." value="133"><code>        except ClientError as error:</code></li><li tabindex="-1" data-why="Only &quot;there was nothing&quot; may pass in silence." value="135"><code>            if error.response[&quot;Error&quot;][&quot;Code&quot;] != &quot;ConditionalCheckFailedException&quot;:</code></li><li tabindex="-1" data-why="Everything else is a real fault." value="137"><code>                raise</code></li></ol></details><details><summary>src/scoring_api/local_keys.py</summary><ol class="code"><li tabindex="-1" data-why="sha256 stores client keys in a form that cannot be used to log in." value="12"><code>import hashlib</code></li><li tabindex="-1" data-why="hmac signs, and compares without showing how many characters were right." value="15"><code>import hmac</code></li><li tabindex="-1" data-why="The file is JSON, so a person can look inside." value="18"><code>import json</code></li><li tabindex="-1" data-why="O_EXCL and the file mode need the low-level open." value="21"><code>import os</code></li><li tabindex="-1" data-why="secrets is the random source for keys; the random module can be predicted." value="24"><code>import secrets</code></li><li tabindex="-1" data-why="The result is plain data." value="27"><code>from dataclasses import dataclass, field</code></li><li tabindex="-1" data-why="Path accepts Windows and Unix paths." value="30"><code>from pathlib import Path</code></li><li tabindex="-1" data-why="Two clients, so the reader can try to open the score of the other one." value="33"><code>CLIENTS = (&quot;shop&quot;, &quot;bank-app&quot;)</code></li><li tabindex="-1" data-why="Frozen, because keys must not change while the service runs." value="37"><code>@dataclass(frozen=True)</code></li><li tabindex="-1" data-why="Frozen, because keys must not change while the service runs." value="38"><code>class Keys:</code></li><li tabindex="-1" data-why="Signs the fingerprints; repr=False keeps it out of logs and error messages." value="42"><code>    signing: bytes = field(repr=False)</code></li><li tabindex="-1" data-why="Hash of each client key, by client name." value="44"><code>    hashes: dict[str, str] = field(repr=False)</code></li><li tabindex="-1" data-why="The rules receive this method and never the key itself." value="47"><code>    def mac(self, message: bytes) -&gt; bytes:</code></li><li tabindex="-1" data-why="Without the key nobody can test guesses against a stored fingerprint." value="50"><code>        return hmac.new(self.signing, message, hashlib.sha256).digest()</code></li><li tabindex="-1" data-why="Every request passes here first." value="53"><code>    def client(self, presented: str | None) -&gt; str | None:</code></li><li tabindex="-1" data-why="Hash what was sent, because only hashes are stored." value="56"><code>        digest = _hash(presented or &quot;&quot;)</code></li><li tabindex="-1" data-why="Compare with every client, so the time does not depend on the name." value="58"><code>        found = [name for name, known in self.hashes.items() if hmac.compare_digest(known, digest)]</code></li><li tabindex="-1" data-why="Zero or one name can match." value="60"><code>        return found[0] if found else None</code></li><li tabindex="-1" data-why="A plain hash is enough here: these keys are 256 random bits, not passwords chosen by people." value="64"><code>def _hash(key: str) -&gt; str:</code></li><li tabindex="-1" data-why="The hexadecimal text fits in JSON." value="67"><code>    return hashlib.sha256(key.encode()).hexdigest()</code></li><li tabindex="-1" data-why="Keys must never be readable by other users of the computer." value="71"><code>def _write_private(path: Path, text: str) -&gt; None:</code></li><li tabindex="-1" data-why="A file left by an interrupted run belongs to nobody." value="74"><code>    path.unlink(missing_ok=True)</code></li><li tabindex="-1" data-why="O_EXCL refuses a file that appeared in between; 0o600 means owner only (Windows ignores it)." value="76"><code>    handle = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)</code></li><li tabindex="-1" data-why="fdopen closes the handle at the end of the block." value="78"><code>    with os.fdopen(handle, &quot;w&quot;, encoding=&quot;utf-8&quot;) as file:</code></li><li tabindex="-1" data-why="The mode was set before the first byte was written." value="80"><code>        file.write(text)</code></li><li tabindex="-1" data-why="The same function serves the first run and all later ones." value="84"><code>def load_or_create(folder: Path) -&gt; Keys:</code></li><li tabindex="-1" data-why="The service reads this file; it holds hashes of the client keys, not the keys." value="87"><code>    store = folder / &quot;keys.json&quot;</code></li><li tabindex="-1" data-why="The first run has no file." value="89"><code>    if not store.is_file():</code></li><li tabindex="-1" data-why="The folder is listed in .gitignore." value="91"><code>        folder.mkdir(parents=True, exist_ok=True)</code></li><li tabindex="-1" data-why="32 random bytes per client." value="93"><code>        plain = {name: secrets.token_urlsafe(32) for name in CLIENTS}</code></li><li tabindex="-1" data-why="The client files come first: if the run stops here, the next one starts again." value="95"><code>        for name, key in plain.items():</code></li><li tabindex="-1" data-why="One file per client, so curl can read it with $(cat ...)." value="97"><code>            _write_private(folder / f&quot;{name}.key&quot;, key)</code></li><li tabindex="-1" data-why="Only hashes of the client keys go into the file of the service." value="99"><code>        hashes = {name: _hash(key) for name, key in plain.items()}</code></li><li tabindex="-1" data-why="The signing key has the size of the hash that it feeds." value="101"><code>        content = {&quot;signing&quot;: secrets.token_hex(32), &quot;clients&quot;: hashes}</code></li><li tabindex="-1" data-why="Written last: its presence means that everything is ready." value="103"><code>        _write_private(store, json.dumps(content, indent=2) + &quot;\n&quot;)</code></li><li tabindex="-1" data-why="Read back even after creating, so both cases use one path." value="105"><code>    raw = json.loads(store.read_text(encoding=&quot;utf-8&quot;))</code></li><li tabindex="-1" data-why="Hexadecimal text becomes bytes again." value="107"><code>    return Keys(bytes.fromhex(raw[&quot;signing&quot;]), raw[&quot;clients&quot;])</code></li></ol></details><details><summary>src/scoring_api/local_app.py</summary><ol class="code"><li tabindex="-1" data-why="Path finds the console files next to this module." value="13"><code>from pathlib import Path</code></li><li tabindex="-1" data-why="FastAPI gives the server interface and the machine-readable contract." value="16"><code>from fastapi import FastAPI, Request, Response</code></li><li tabindex="-1" data-why="The rules are synchronous, so they run in a thread and never block other requests." value="19"><code>from fastapi.concurrency import run_in_threadpool</code></li><li tabindex="-1" data-why="Files of the console are sent as they are." value="22"><code>from fastapi.responses import FileResponse</code></li><li tabindex="-1" data-why="The shared HTTP rules and the size limit." value="25"><code>from .http_rules import MAX_BODY_BYTES, respond</code></li><li tabindex="-1" data-why="Recognises clients by their key." value="28"><code>from .local_keys import Keys</code></li><li tabindex="-1" data-why="The model describes its own inputs for the contract." value="31"><code>from .model import Model</code></li><li tabindex="-1" data-why="The rules behind the API." value="34"><code>from .service import ScoringService</code></li><li tabindex="-1" data-why="The console is part of the package." value="37"><code>WEB = Path(__file__).with_name(&quot;web&quot;)</code></li><li tabindex="-1" data-why="Nothing may come from outside (data: is the empty icon), and no other site may show the console in a frame." value="39"><code>POLICY = &quot;default-src &#x27;self&#x27;; img-src data:; frame-ancestors &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;</code></li><li tabindex="-1" data-why="The contract is built from the model, so the two cannot disagree." value="43"><code>def _request_schema(model: Model) -&gt; dict[str, object]:</code></li><li tabindex="-1" data-why="Name, type and range of each input." value="46"><code>    fields = {f.name: {&quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: f.minimum, &quot;maximum&quot;: f.maximum} for f in model.features}</code></li><li tabindex="-1" data-why="All inputs are required and no other is allowed." value="48"><code>    features = {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: fields, &quot;required&quot;: list(fields), &quot;additionalProperties&quot;: False}</code></li><li tabindex="-1" data-why="The outer object with its single field." value="50"><code>    body = {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;features&quot;: features}, &quot;required&quot;: [&quot;features&quot;]}</code></li><li tabindex="-1" data-why="The header that makes a retry safe." value="52"><code>    key = {&quot;name&quot;: &quot;idempotency-key&quot;, &quot;in&quot;: &quot;header&quot;, &quot;required&quot;: True, &quot;schema&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;uuid&quot;}}</code></li><li tabindex="-1" data-why="OpenAPI wants the schema under the media type." value="54"><code>    return {&quot;requestBody&quot;: {&quot;required&quot;: True, &quot;content&quot;: {&quot;application/json&quot;: {&quot;schema&quot;: body}}}, &quot;parameters&quot;: [key]}</code></li><li tabindex="-1" data-why="Reading piece by piece stops a huge upload before it fills the memory." value="58"><code>async def _body(request: Request) -&gt; bytes:</code></li><li tabindex="-1" data-why="The pieces are joined here." value="61"><code>    body = b&quot;&quot;</code></li><li tabindex="-1" data-why="The server hands over the body in pieces." value="63"><code>    async for piece in request.stream():</code></li><li tabindex="-1" data-why="Keep what arrived so far." value="65"><code>        body += piece</code></li><li tabindex="-1" data-why="One byte over the limit is enough to know the answer." value="67"><code>        if len(body) &gt; MAX_BODY_BYTES:</code></li><li tabindex="-1" data-why="http_rules turns the size into a 413." value="69"><code>            break</code></li><li tabindex="-1" data-why="Complete, or just over the limit." value="71"><code>    return body</code></li><li tabindex="-1" data-why="A factory instead of a global, so each test gets its own application." value="75"><code>def build(service: ScoringService, keys: Keys) -&gt; FastAPI:</code></li><li tabindex="-1" data-why="The default documentation pages load scripts from a CDN, so they are switched off." value="78"><code>    app = FastAPI(title=&quot;Scoring API&quot;, version=service.model.version, docs_url=None, redoc_url=None)</code></li><li tabindex="-1" data-why="One function serves all routes, because the rules are in http_rules." value="81"><code>    async def handle(request: Request) -&gt; Response:</code></li><li tabindex="-1" data-why="The key says who is calling." value="84"><code>        client = keys.client(request.headers.get(&quot;x-api-key&quot;))</code></li><li tabindex="-1" data-why="Read the body with a limit." value="86"><code>        body = await _body(request)</code></li><li tabindex="-1" data-why="The header that identifies a retry." value="88"><code>        key = request.headers.get(&quot;idempotency-key&quot;)</code></li><li tabindex="-1" data-why="The database call blocks, so it leaves the event loop." value="90"><code>        reply = await run_in_threadpool(respond, service, request.method, request.url.path, client, key, body)</code></li><li tabindex="-1" data-why="Copy the reply into the type that FastAPI sends." value="92"><code>        return Response(reply.text(), reply.status, dict(reply.headers), reply.media_type)</code></li><li tabindex="-1" data-why="The schema goes into /openapi.json, where other teams read it." value="95"><code>    contract = _request_schema(service.model)</code></li><li tabindex="-1" data-why="Create a score." value="97"><code>    app.add_api_route(&quot;/scores&quot;, handle, methods=[&quot;POST&quot;], status_code=201, openapi_extra=contract)</code></li><li tabindex="-1" data-why="Read; an own name keeps the contract free of duplicates." value="99"><code>    app.add_api_route(&quot;/scores/{score_id}&quot;, handle, methods=[&quot;GET&quot;], operation_id=&quot;read_score&quot;)</code></li><li tabindex="-1" data-why="Erase; 204 has no body." value="101"><code>    app.add_api_route(&quot;/scores/{score_id}&quot;, handle, methods=[&quot;DELETE&quot;], operation_id=&quot;erase_score&quot;, status_code=204)</code></li><li tabindex="-1" data-why="The console is three fixed files, so no path from outside ever reaches the disk." value="104"><code>    def page(name: str) -&gt; FileResponse:</code></li><li tabindex="-1" data-why="nosniff stops the browser from guessing another type." value="107"><code>        headers = {&quot;content-security-policy&quot;: POLICY, &quot;x-content-type-options&quot;: &quot;nosniff&quot;}</code></li><li tabindex="-1" data-why="FastAPI picks the media type from the file name." value="109"><code>        return FileResponse(WEB / name, headers=headers)</code></li><li tabindex="-1" data-why="The start page of the console." value="112"><code>    app.add_api_route(&quot;/&quot;, lambda: page(&quot;index.html&quot;), include_in_schema=False)</code></li><li tabindex="-1" data-why="The behaviour of the console." value="114"><code>    app.add_api_route(&quot;/console.js&quot;, lambda: page(&quot;console.js&quot;), include_in_schema=False)</code></li><li tabindex="-1" data-why="The look of the console." value="116"><code>    app.add_api_route(&quot;/console.css&quot;, lambda: page(&quot;console.css&quot;), include_in_schema=False)</code></li><li tabindex="-1" data-why="Ready to be served." value="118"><code>    return app</code></li></ol></details><details><summary>src/scoring_api/aws_lambda.py</summary><ol class="code"><li tabindex="-1" data-why="API Gateway sends some bodies as base64 text." value="13"><code>import base64</code></li><li tabindex="-1" data-why="binascii.Error is what a broken base64 text raises." value="16"><code>import binascii</code></li><li tabindex="-1" data-why="Lambda drops INFO lines unless the level is set." value="19"><code>import logging</code></li><li tabindex="-1" data-why="The environment names the table and the signing key." value="22"><code>import os</code></li><li tabindex="-1" data-why="The real clock of the container." value="25"><code>import time</code></li><li tabindex="-1" data-why="cache builds the parts once per container." value="28"><code>from functools import cache</code></li><li tabindex="-1" data-why="Events are nested dictionaries without types." value="31"><code>from typing import Any</code></li><li tabindex="-1" data-why="The shared HTTP rules." value="34"><code>from .http_rules import respond</code></li><li tabindex="-1" data-why="The weights travel inside the package." value="37"><code>from .model import Model</code></li><li tabindex="-1" data-why="The rules behind the API, and the shape of the signing function." value="40"><code>from .service import Mac, ScoringService</code></li><li tabindex="-1" data-why="The cloud store." value="43"><code>from .store_dynamo import DynamoStore</code></li><li tabindex="-1" data-why="The identity must stay the same between two calls of one client, or a retry would not match." value="47"><code>def client_of(event: dict[str, Any]) -&gt; str | None:</code></li><li tabindex="-1" data-why="API Gateway fills this part only after it has checked the signature." value="50"><code>    iam = event.get(&quot;requestContext&quot;, {}).get(&quot;authorizer&quot;, {}).get(&quot;iam&quot;) or {}</code></li><li tabindex="-1" data-why="An assumed role arrives as &quot;ROLEID:session&quot;, and the session can change on every login." value="52"><code>    caller = str(iam.get(&quot;userId&quot;) or &quot;&quot;).split(&quot;:&quot;)[0]</code></li><li tabindex="-1" data-why="Account and caller together are unique." value="54"><code>    return f&quot;{iam.get(&#x27;accountId&#x27;)}/{caller}&quot; if caller else None</code></li><li tabindex="-1" data-why="KMS signs inside its own hardware, so the key never reaches this code." value="58"><code>def kms_mac(client: Any, key_id: str) -&gt; Mac:</code></li><li tabindex="-1" data-why="The rules see only this small function." value="62"><code>    def sign(message: bytes) -&gt; bytes:</code></li><li tabindex="-1" data-why="One network call per signature: the price of never holding the key." value="65"><code>        answer = client.generate_mac(KeyId=key_id, Message=message, MacAlgorithm=&quot;HMAC_SHA_256&quot;)</code></li><li tabindex="-1" data-why="The type is spelled out because the library has none." value="67"><code>        mac: bytes = answer[&quot;Mac&quot;]</code></li><li tabindex="-1" data-why="32 bytes, as from the local version." value="69"><code>        return mac</code></li><li tabindex="-1" data-why="The function remembers client and key." value="72"><code>    return sign</code></li><li tabindex="-1" data-why="Kept apart from the handler, so tests can pass their own service." value="76"><code>def answer(service: ScoringService, event: dict[str, Any]) -&gt; dict[str, object]:</code></li><li tabindex="-1" data-why="A request without a body has no &quot;body&quot; field." value="79"><code>    raw = event.get(&quot;body&quot;) or &quot;&quot;</code></li><li tabindex="-1" data-why="The flag says whether the text is base64." value="81"><code>    try:</code></li><li tabindex="-1" data-why="validate=True refuses foreign characters instead of skipping them." value="83"><code>        body = base64.b64decode(raw, validate=True) if event.get(&quot;isBase64Encoded&quot;) else raw.encode(errors=&quot;replace&quot;)</code></li><li tabindex="-1" data-why="Broken base64 is a client error, not a server error." value="85"><code>    except binascii.Error:</code></li><li tabindex="-1" data-why="An empty body gets the normal 400 for bad JSON." value="87"><code>        body = b&quot;&quot;</code></li><li tabindex="-1" data-why="API Gateway sends header names in lower case." value="89"><code>    key = (event.get(&quot;headers&quot;) or {}).get(&quot;idempotency-key&quot;)</code></li><li tabindex="-1" data-why="The verb is in the HTTP part of payload format 2.0." value="91"><code>    method = event[&quot;requestContext&quot;][&quot;http&quot;][&quot;method&quot;]</code></li><li tabindex="-1" data-why="The same rules as on the laptop." value="93"><code>    reply = respond(service, method, event[&quot;rawPath&quot;], client_of(event), key, body)</code></li><li tabindex="-1" data-why="Our headers and the content type travel together." value="95"><code>    headers = {&quot;content-type&quot;: reply.media_type, **reply.headers}</code></li><li tabindex="-1" data-why="The shape that API Gateway expects." value="97"><code>    return {&quot;statusCode&quot;: reply.status, &quot;headers&quot;: headers, &quot;body&quot;: reply.text()}</code></li><li tabindex="-1" data-why="A container serves many requests; building once keeps them fast." value="101"><code>@cache</code></li><li tabindex="-1" data-why="A container serves many requests; building once keeps them fast." value="102"><code>def _service() -&gt; ScoringService:</code></li><li tabindex="-1" data-why="Imported here, so a laptop without boto3 can still import this module." value="105"><code>    import boto3</code></li><li tabindex="-1" data-why="Without this line the request log would be empty." value="108"><code>    logging.getLogger().setLevel(logging.INFO)</code></li><li tabindex="-1" data-why="The table name comes from the infrastructure code." value="110"><code>    store = DynamoStore(boto3.resource(&quot;dynamodb&quot;).Table(os.environ[&quot;TABLE_NAME&quot;]))</code></li><li tabindex="-1" data-why="Only the id of the key is known here, never the key." value="112"><code>    mac = kms_mac(boto3.client(&quot;kms&quot;), os.environ[&quot;MAC_KEY_ID&quot;])</code></li><li tabindex="-1" data-why="All parts together." value="114"><code>    return ScoringService(Model.load(), store, mac, time.time)</code></li><li tabindex="-1" data-why="The name in the Lambda configuration points here." value="118"><code>def lambda_handler(event: dict[str, Any], _context: object) -&gt; dict[str, object]:</code></li><li tabindex="-1" data-why="The first call builds the service; later calls reuse it." value="121"><code>    return answer(_service(), event)</code></li></ol></details></section><section id="results"><h2>Results</h2><div class="scroll" tabindex="0" role="group" aria-label="5,000 invented customers kept for checking"><table><caption>5,000 invented customers kept for checking</caption><thead><tr><th scope="col">Model</th><th scope="col">AUC</th><th scope="col">Brier</th></tr></thead><tbody><tr><td>As served, 2 decimals</td><td>0.7215</td><td>0.1213</td></tr><tr><td>True probabilities</td><td>0.7222</td><td>not measured</td></tr><tr><td>Always the average</td><td>0.5000</td><td>0.1343</td></tr></tbody></table></div><div class="scroll" tabindex="0" role="group" aria-label="The same difficult story on two databases"><table><caption>The same difficult story on two databases</caption><thead><tr><th scope="col">Check</th><th scope="col">SQLite</th><th scope="col">DynamoDB (emulated)</th></tr></thead><tbody><tr><td>Requests with one key, 8 at a time</td><td>32</td><td>32</td></tr><tr><td>Scores created</td><td>1</td><td>1</td></tr><tr><td>Answers marked as first</td><td>1</td><td>1</td></tr><tr><td>Clients mixed up</td><td>0</td><td>0</td></tr><tr><td>Retry after 90 days gives a readable score (1 = yes)</td><td>1</td><td>1</td></tr><tr><td>Retry after an erase is blocked (1 = yes)</td><td>1</td><td>1</td></tr></tbody></table></div></section><section id="decisions"><h2>Decisions</h2><ul class="list"><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0001-model-as-json.md">0001</a> <b>Ship the model as JSON.</b> It cannot run code and a person can review it.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0002-named-features.md">0002</a> <b>Inputs have names and limits.</b> A list in the wrong order would score in silence.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0003-idempotent-writes.md">0003</a> <b>A retry returns the first score.</b> Networks fail after the work is done.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0004-little-personal-data.md">0004</a> <b>Store the score, not the person.</b> What is not kept cannot leak.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0005-rules-apart-from-adapters.md">0005</a> <b>Keep the rules apart from the adapters.</b> The laptop and the cloud run the same code.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0006-keys-belong-to-a-client.md">0006</a> <b>A key belongs to one client.</b> Two clients may choose the same key.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0007-round-and-sign.md">0007</a> <b>Round the score and sign the inputs.</b> Both gave the income away in version 1.</li><li><a href="https://github.com/sophie-pyxis/case-ml-scoring-api/blob/main/docs/adr/0008-reasons-with-every-score.md">0008</a> <b>Answer with reasons.</b> A person must be able to contest a refusal.</li></ul></section><section id="limits"><h2>Limits</h2><ul class="list"><li>The customers are invented. The numbers show that the pipeline works, not that the model is good.</li><li>There is no fairness study. A real credit model needs one, and a person who can review a refusal.</li><li>DynamoDB and KMS were tested with the moto emulator. It does not check permissions, limits, speed or cost.</li><li>The OpenTofu code was validated and never applied to a real account.</li><li>Two decimals make an attack weaker, not impossible: many different questions about one person still add up.</li><li>In the cloud version an erased score stays in the backup for up to seven days.</li></ul></section></main>
+<footer>A mentoring case study by Sophie Pyxis. Synthetic or public data. Not affiliated with any company.</footer>
+<script>// Shared behaviour of the page: motion switch, reading progress, menu and explained code.
+// Called once by docs/index.html. It changes the page and returns nothing.
+//   load -> read the motion setting -> watch scroll -> watch pointer and keys in the code
+
+// A strict block keeps names out of the global space, where the simulator lives.
+(() => {
+  // The body carries the class that stops every animation.
+  const body = document.body;
+  // The switch in the menu.
+  const motion = document.getElementById("motion");
+  // Start still when the system asks for less motion.
+  let still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // One function writes the state, so button and class never disagree.
+  const showMotion = () => {
+    // The style sheets inside the figures react to this class.
+    body.classList.toggle("still", still);
+    // Screen readers announce the state of the switch.
+    motion.setAttribute("aria-pressed", String(still));
+    // The words say what the next press does.
+    motion.textContent = still ? "Start motion" : "Stop motion";
+  };
+  // A press flips the state.
+  motion.addEventListener("click", () => {
+    // Change the value first.
+    still = !still;
+    // Then show it.
+    showMotion();
+  });
+  // Apply the starting state.
+  showMotion();
+
+  // The bar at the top of the page.
+  const bar = document.querySelector(".progress");
+  // Menu links, paired with their sections below.
+  const links = [...document.querySelectorAll("nav a")];
+  // Update both reading aids together.
+  const showPlace = () => {
+    // How far the page can scroll.
+    const room = document.documentElement.scrollHeight - innerHeight;
+    // A scale is cheaper to draw than a width.
+    bar.style.transform = `scaleX(${room > 0 ? scrollY / room : 0})`;
+    // The current section is the last one whose top has passed the menu.
+    const current = links.filter((link) => document.querySelector(link.hash).getBoundingClientRect().top < 140).pop();
+    // Mark one link and clear the others.
+    for (const link of links) {
+      // The attribute is read by screen readers and by the style sheet.
+      if (link === current) link.setAttribute("aria-current", "true");
+      // Without this the menu would light up more and more links.
+      else link.removeAttribute("aria-current");
+    }
+  };
+  // passive tells the browser that scrolling will not be blocked.
+  addEventListener("scroll", showPlace, { passive: true });
+  // Show the right place when the page opens on an anchor.
+  showPlace();
+
+  // The panel that shows why a line exists.
+  const why = document.querySelector(".why");
+  // One function for pointer, focus and touch.
+  const explain = (event) => {
+    // The event may come from a child of the line.
+    const line = event.target.closest?.("li[data-why]");
+    // textContent keeps the text as text, never as HTML.
+    if (line) why.textContent = line.dataset.why;
+  };
+  // One set of listeners per list, not one per line, keeps long files fast.
+  for (const list of document.querySelectorAll(".code")) {
+    // The first line can be reached with the Tab key.
+    list.firstElementChild?.setAttribute("tabindex", "0");
+    // The mouse shows the reason.
+    list.addEventListener("pointerover", explain);
+    // The keyboard focus shows it too.
+    list.addEventListener("focusin", explain);
+    // A tap on a phone does the same.
+    list.addEventListener("click", explain);
+    // Arrow keys walk through the lines.
+    list.addEventListener("keydown", (event) => {
+      // Down goes to the next line, up to the one before.
+      const step = { ArrowDown: "nextElementSibling", ArrowUp: "previousElementSibling" }[event.key];
+      // The line to move to, if there is one.
+      const next = step && event.target.closest("li")?.[step];
+      // Other keys keep their normal use.
+      if (!next) return;
+      // The arrow must not scroll the page as well.
+      event.preventDefault();
+      // Moving the focus also shows the reason, through focusin.
+      next.focus();
+    });
+  }
+})();
+</script><script>// The simulator: count the incomes that fit a stored score.
+//
+// What it does: scores every whole income up to 60,000 and keeps those that round to the stored value.
+// Who calls it: the page, after each move of a slider; tests/test_docs.py runs `attack` with Node.
+// What it returns: `attack` gives the count and the smallest and largest fitting income.
+//
+//   sliders -> attack(model, person, decimals) -> count -> bar and sentence
+
+// The same limit as in training/demo.py, so the numbers can be compared.
+const LARGEST_INCOME = 60000;
+
+// The formula of model.py: a weighted sum, turned into a probability.
+function riskScore(model, person) {
+  // Start with the part that does not depend on the person.
+  let sum = model.intercept;
+  // Each input is measured in distances from the average customer.
+  for (const f of model.features) sum += f.weight * ((person[f.name] - f.mean) / f.scale);
+  // The logistic function gives a value between 0 and 1.
+  return 1 / (1 + Math.exp(-sum));
+}
+
+// Tries every income, as an attacker with a laptop would.
+function attack(model, person, decimals) {
+  // Rounding works on whole numbers, so shift the decimals first.
+  const shift = 10 ** decimals;
+  // What the store holds for the real person.
+  const stored = Math.round(riskScore(model, person) * shift);
+  // No income fits until one is found.
+  const found = { stored: stored / shift, count: 0, first: null, last: null };
+  // Sixty thousand tries take a few milliseconds.
+  for (let income = 0; income <= LARGEST_INCOME; income += 1) {
+    // Only the income is unknown.
+    if (Math.round(riskScore(model, { ...person, income_monthly: income }) * shift) !== stored) continue;
+    // One more candidate.
+    found.count += 1;
+    // The first one is the lower end of the range.
+    found.first ??= income;
+    // The last one is the upper end.
+    found.last = income;
+  }
+  // The caller draws it.
+  return found;
+}
+
+// Node has no page, so the rest runs only in a browser.
+if (typeof document !== "undefined") {
+  // A short name for the lookup that is used everywhere.
+  const find = (id) => document.getElementById(id);
+  // The weights were put into the page by the build.
+  const model = JSON.parse(find("model").textContent);
+  // Thousands separators make large numbers readable.
+  const nice = (value) => value.toLocaleString("en-GB");
+  // Runs the attack with the current sliders and shows the result.
+  const update = () => {
+    // Sliders give text, the formula needs numbers.
+    const [income, decimals, debt, late] = ["income", "decimals", "debt", "late"].map((id) => Number(find(id).value));
+    // The history stays at two years, to keep the panel small.
+    const person = { income_monthly: income, debt_ratio: debt, months_as_customer: 24, late_payments_12m: late };
+    // Every whole income is tried.
+    const result = attack(model, person, decimals);
+    // Show the value beside each slider.
+    find("income-value").textContent = nice(income);
+    // Two decimals are the setting of the API, so the label says it.
+    find("decimals-value").textContent = decimals === 2 ? "2, as this API does" : decimals === 6 ? "6, as version 1 did" : decimals;
+    // The share as a decimal number.
+    find("debt-value").textContent = debt.toFixed(2);
+    // A plain count.
+    find("late-value").textContent = late;
+    // Exactly what a thief would see.
+    find("stored").textContent = result.stored.toFixed(decimals);
+    // 400 units of the drawing stand for the whole range.
+    const place = (value) => (value / LARGEST_INCOME) * 400;
+    // The range starts at the first candidate.
+    find("range").setAttribute("x", place(result.first));
+    // At least three units, or a single candidate would be invisible.
+    find("range").setAttribute("width", Math.max(3, place(result.last - result.first)));
+    // The yellow mark shows the truth.
+    find("real").setAttribute("transform", `translate(${place(income)} 0)`);
+    // The sentence that matters.
+    find("verdict").textContent = result.count === 1
+      // One candidate is the same as knowing it.
+      ? `Only 1 income fits: ${nice(result.first)}. The score gave the person away.`
+      // Many candidates hide the person.
+      : `${nice(result.count)} incomes fit, from ${nice(result.first)} to ${nice(result.last)}.`;
+  };
+  // Every slider starts a new attack.
+  find("attack").addEventListener("input", update);
+  // Show a first result without any click.
+  update();
+}
+</script></body></html>
