@@ -1,3 +1,5 @@
+**English** | [Português](../pt-BR/adr/0001-model-as-json.md)
+
 # 0001: Ship the model as JSON
 
 **Status:** accepted | **Architect:** Sophie Pyxis
@@ -19,6 +21,10 @@ Export means, scales and weights to `model.json`. A test proves that it scores l
 
 - Small package and a model that can be read in review.
 - Works for linear models only.
+
+## Time to change when
+
+The model is no longer a weighted sum.
 
 ## Sources
 

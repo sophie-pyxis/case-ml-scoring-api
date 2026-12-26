@@ -1,3 +1,5 @@
+**English** | [Português](pt-BR/references.md)
+
 # Sources
 
 Each source supports a choice in this repository. All were opened or confirmed in an official catalogue on 26 December 2026.

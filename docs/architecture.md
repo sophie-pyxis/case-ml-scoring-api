@@ -1,3 +1,5 @@
+**English** | [Português](pt-BR/architecture.md)
+
 # Architecture
 
 ## Who reads what

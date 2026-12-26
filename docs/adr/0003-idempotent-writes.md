@@ -1,3 +1,5 @@
+**English** | [Português](../pt-BR/adr/0003-idempotent-writes.md)
+
 # 0003: A retry returns the first score
 
 **Status:** accepted; details replaced by [0006](0006-keys-belong-to-a-client.md) | **Architect:** Sophie Pyxis
@@ -17,7 +19,11 @@ Accept an `idempotency-key`. The id comes from the key, and DynamoDB inserts onl
 ## Consequences
 
 - Safe retries.
-- Keys must be unique across clients. With several clients, add the caller identity to the key.
+- Keys must be unique across clients. With several clients, add the caller identity to the key. 0006 does this.
+
+## Time to change when
+
+It has come: tests found three gaps, described in 0006.
 
 ## Sources
 

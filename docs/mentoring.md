@@ -1,3 +1,5 @@
+**English** | [Português](pt-BR/mentoring.md)
+
 # Mentoring guide
 
 Read the README and run `make up`. Answer alone, then compare with the decision records. A good answer is short and names what it gives up.

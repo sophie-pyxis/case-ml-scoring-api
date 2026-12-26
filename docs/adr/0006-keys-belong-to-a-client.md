@@ -1,3 +1,5 @@
+**English** | [Português](../pt-BR/adr/0006-keys-belong-to-a-client.md)
+
 # 0006: A key belongs to one client, and an erase leaves a mark
 
 **Status:** accepted, replaces the details of [0003](0003-idempotent-writes.md) | **Architect:** Sophie Pyxis

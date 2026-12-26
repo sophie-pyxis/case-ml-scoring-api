@@ -1,3 +1,5 @@
+**English** | [Português](../pt-BR/adr/0008-reasons-with-every-score.md)
+
 # 0008: Answer with reasons
 
 **Status:** accepted | **Architect:** Sophie Pyxis
@@ -18,7 +20,7 @@ Each answer lists the inputs that raised the risk above the average customer, st
 
 ## Consequences
 
-- A score from months ago can still be explained, but not computed again.
+- A score within its 90 days can still be explained, but not computed again.
 - "Average customer" is the average of the training data. A person may ask whether that is the right comparison.
 - Reasons describe the model. They do not prove a cause.
 

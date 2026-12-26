@@ -1,3 +1,5 @@
+**English** | [Português](README.pt-BR.md)
+
 ![Three identical letters fly into a glowing dial and a single seal comes out](docs/img/hero.svg)
 
 # A credit score that is safe to ask twice
@@ -6,7 +8,7 @@ A small credit-risk API. It answers a retry with the first score, keeps little p
 
 > **Mentoring case study.** Inspired by hiring challenges I have taken and by processes I have run, in the banking sector. Rewritten from scratch with synthetic data and not affiliated with any company. I have 12+ years in data, including research, and have led and hired data teams.
 
-**[Open the interactive page](https://sophie-pyxis.github.io/case-ml-scoring-api/)**: every figure, a simulator, and the code explained line by line.
+**[Open the interactive page](https://sophie-pyxis.github.io/case-ml-scoring-api/)**, in English and in Portuguese: every figure, a simulator, and the code explained line by line.
 
 ## In one minute
 
@@ -27,13 +29,17 @@ make clean    # removes everything that was created
 
 Without `make`, for example on Windows, the same tasks are `python tasks.py up`, `test`, `demo` and `clean`.
 
-The first run creates two client keys in `var/`, outside Git. To call the API from another terminal:
+The first run creates two client keys in `var/`, outside Git. To call the API from another terminal, make one key for one decision:
 
 ```sh
-curl http://127.0.0.1:8000/scores -H "x-api-key: $(cat var/shop.key)" -H "idempotency-key: 7f1c1e4e-5a0b-4c53-9f0e-2f6f0a5d9c11" -d '{"features": {"income_monthly": 5000, "debt_ratio": 0.3, "months_as_customer": 24, "late_payments_12m": 1}}'
+KEY=$(uuidgen)
 ```
 
-Send it twice. The second answer has the same body and the header `idempotency-replayed: true`.
+```sh
+curl http://127.0.0.1:8000/scores -H "x-api-key: $(cat var/shop.key)" -H "idempotency-key: $KEY" -d '{"features": {"income_monthly": 5000, "debt_ratio": 0.3, "months_as_customer": 24, "late_payments_12m": 1}}'
+```
+
+Send the second command twice. The answer has the same body, and the log of the server shows two requests for one score. With `curl -i` you also see the header `idempotency-replayed: true`.
 
 ## How it works
 
@@ -94,7 +100,7 @@ AUC says how well the score puts customers in order: 0.5 is a coin, 1 is perfect
 4. [http_rules.py](src/scoring_api/http_rules.py): from errors to status codes.
 5. [test_service.py](tests/test_service.py): the difficult cases, each with its reason.
 
-Every line of code has an explanation, and `make lint` fails when one is missing.
+Every line of code has an explanation, in English in the file and in both languages on the page. `make lint` fails when one is missing.
 
 ## Study it
 

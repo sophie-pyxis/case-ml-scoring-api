@@ -32,6 +32,9 @@ import build_docs
 # The script that measures.
 import demo
 
+# The languages of the page.
+import words
+
 # Every path starts at the repository.
 ROOT = Path(__file__).resolve().parents[1]
 # The measured numbers.
@@ -71,24 +74,58 @@ def test_the_readme_shows_the_measured_numbers() -> None:
     assert shown == [str(count) for count in counts] + [f"{model[name]:.4f}" for name in names]
 
 
+# A translation that lags behind teaches the old version.
+def test_every_document_exists_in_both_languages() -> None:
+    """Same files, same number of headings, same numbers in the results table."""
+    # English file to Portuguese file.
+    pairs = {ROOT / "README.md": ROOT / "README.pt-BR.md"}
+    # The folders have the same shape.
+    pairs |= {file: ROOT / "docs" / "pt-BR" / file.relative_to(ROOT / "docs") for file in (ROOT / "docs").glob("*.md")}
+    # Decision records keep their file names, so links stay stable.
+    pairs |= {file: ROOT / "docs" / "pt-BR" / "adr" / file.name for file in (ROOT / "docs" / "adr").glob("*.md")}
+    # Headings, table rows and list items show whether a part is missing.
+    skeleton = re.compile(r"^(#+ |\| |- |\d+\. )", re.MULTILINE)
+    # Compare the skeletons, because the words differ.
+    for english, portuguese in pairs.items():
+        # The kinds of lines in their order.
+        first, second = (skeleton.findall(file.read_text("utf-8")) for file in (english, portuguese))
+        # The name helps to find the document that lags behind.
+        assert first == second, english.name
+    # Numbers of the results table, with the Brazilian decimal comma.
+    shown = re.findall(r"^\| [^|]+ \| ([\d,]+) \|$", (ROOT / "README.pt-BR.md").read_text("utf-8"), re.MULTILINE)
+    # The English table is checked against the results file above.
+    expected = re.findall(r"^\| [^|]+ \| ([\d.]+) \|$", README, re.MULTILINE)
+    # Equal after changing the separator.
+    assert [value.replace(",", ".") for value in shown] == expected
+
+
 # A figure from last month may show a rule that no longer exists.
-def test_figures_and_page_are_up_to_date() -> None:
-    """Drawing again gives the committed files."""
-    # Every figure, compared as text.
-    for name, text in build_docs.build().items():
-        # The name helps to find the stale one.
-        assert (ROOT / name).read_text(encoding="utf-8") == text, name
-    # The page includes the figures and the code.
-    assert (ROOT / "docs" / "index.html").read_text(encoding="utf-8") == build_docs.page()
+@pytest.mark.parametrize("code", words.LANGUAGES)
+def test_figures_and_page_are_up_to_date(code: str) -> None:
+    """Drawing again gives the committed files, and every text has a translation."""
+    # The committed files, read before the build writes the figures again.
+    folder = ROOT / "docs"
+    # Figures and pages of both languages.
+    before = {file: file.read_text(encoding="utf-8") for file in [*folder.rglob("*.svg"), *folder.rglob("*.html")]}
+    # Everything inside the block uses this language.
+    with words.language(code):
+        # Every figure and the page, compared as text.
+        for file, text in build_docs.build().items():
+            # The name helps to find the stale one.
+            assert before[file] == text, file.name
+    # A half-translated page would confuse more than an English one.
+    assert words.missing == []
 
 
 # A page that needs a server elsewhere stops working when that server does.
 def test_the_page_loads_nothing_from_outside() -> None:
     """Links may leave the page; scripts, styles, pictures and fonts may not."""
     # Page, console and figures.
-    files = [ROOT / "docs" / "index.html", ROOT / "src" / "scoring_api" / "web" / "index.html"]
+    files = [ROOT / "docs" / "index.html", ROOT / "docs" / "pt" / "index.html"]
+    # The console of the API is a page too.
+    files.append(ROOT / "src" / "scoring_api" / "web" / "index.html")
     # Figures are files of their own on GitHub.
-    files += (ROOT / "docs" / "img").glob("*.svg")
+    files += (ROOT / "docs" / "img").rglob("*.svg")
     # Ways in which a browser loads something.
     loading = re.compile(r"""(?:\ssrc=["']|<link[^>]*href=["']|url\(|@import\s+["'])https?:""")
     # One pattern for all of them.

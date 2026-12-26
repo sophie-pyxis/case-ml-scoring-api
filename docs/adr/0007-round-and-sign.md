@@ -1,3 +1,5 @@
+**English** | [Português](../pt-BR/adr/0007-round-and-sign.md)
+
 # 0007: Round the score and sign the inputs
 
 **Status:** accepted, completes [0004](0004-little-personal-data.md) | **Architect:** Sophie Pyxis

@@ -1,3 +1,5 @@
+**English** | [Português](../pt-BR/adr/0004-little-personal-data.md)
+
 # 0004: Store the score, not the person
 
 **Status:** accepted; hash and score completed by [0007](0007-round-and-sign.md) | **Architect:** Sophie Pyxis
@@ -20,7 +22,11 @@ Store a hash of the inputs, the score, the model version and dates. Expire after
 - Drift monitoring needs a separate, approved dataset.
 - A hash of few values can be guessed, so treat it as personal data.
 
+## Time to change when
+
+An audit needs answers after day 90. Then the retention is a decision of the risk owner, not of the code.
+
 ## Sources
 
-- ISO/IEC 42001:2023. *Artificial intelligence: management system*. [Link](https://www.iso.org/standard/81230.html)
+- ISO/IEC 42001:2023. *Artificial intelligence: management system*. [Link](https://www.iso.org/standard/42001)
 - Mitchell, M. et al. (2019). Model cards for model reporting. *FAT\* 2019*. [Link](https://doi.org/10.1145/3287560.3287596)

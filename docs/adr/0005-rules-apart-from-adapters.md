@@ -1,3 +1,5 @@
+**English** | [Português](../pt-BR/adr/0005-rules-apart-from-adapters.md)
+
 # 0005: Keep the rules apart from the adapters
 
 **Status:** accepted | **Architect:** Sophie Pyxis
