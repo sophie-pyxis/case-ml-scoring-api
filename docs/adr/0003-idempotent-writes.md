@@ -1,0 +1,24 @@
+# 0003: A retry returns the first score
+
+**Status:** accepted | **Architect:** Sophie Pyxis
+
+## Context
+
+A client that times out will try again, and would create a second score.
+
+## Decision
+
+Accept an `idempotency-key`. The id comes from the key, and DynamoDB inserts only if it is new. The same key with other inputs gets a 409.
+
+## Options refused
+
+- No protection: duplicate decisions in the audit.
+
+## Consequences
+
+- Safe retries.
+- Keys must be unique across clients. With several clients, add the caller identity to the key.
+
+## Sources
+
+- Helland, P. (2012). Idempotence is not a medical condition. *Communications of the ACM*, 55(5). [Link](https://doi.org/10.1145/2160718.2160734)
