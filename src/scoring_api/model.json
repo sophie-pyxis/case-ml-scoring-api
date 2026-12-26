@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "intercept": -1.8290130458987661,
+  "features": [
+    {
+      "name": "income_monthly",
+      "mean": 4513.329076085334,
+      "scale": 2389.0645085139804,
+      "weight": -0.08960657966835088,
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    {
+      "name": "debt_ratio",
+      "mean": 0.3333969254053885,
+      "scale": 0.17751131006080734,
+      "weight": 0.41301832522897725,
+      "minimum": 0,
+      "maximum": 5
+    },
+    {
+      "name": "months_as_customer",
+      "mean": 90.21833333333333,
+      "scale": 51.66785845399655,
+      "weight": -0.32745100243021175,
+      "minimum": 0,
+      "maximum": 1200
+    },
+    {
+      "name": "late_payments_12m",
+      "mean": 0.9521333333333334,
+      "scale": 0.9288570659088006,
+      "weight": 0.486976673903259,
+      "minimum": 0,
+      "maximum": 12
+    }
+  ],
+  "metrics": {
+    "auc": 0.7221,
+    "brier": 0.1212,
+    "base_rate": 0.1598
+  }
+}
