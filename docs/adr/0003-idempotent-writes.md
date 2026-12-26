@@ -1,6 +1,6 @@
 # 0003: A retry returns the first score
 
-**Status:** accepted | **Architect:** Sophie Pyxis
+**Status:** accepted; details replaced by [0006](0006-keys-belong-to-a-client.md) | **Architect:** Sophie Pyxis
 
 ## Context
 

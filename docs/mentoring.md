@@ -1,14 +1,37 @@
-# Mentoring guide: Serverless scoring API
+# Mentoring guide
 
-Read the README first, answer alone, then compare with the decision records.
+Read the README and run `make up`. Answer alone, then compare with the decision records. A good answer is short and names what it gives up.
 
-1. The model must become gradient boosting. Which decisions fall, and what replaces them?
-2. A regulator asks why a customer was refused eight months ago. What can you answer with this design?
-3. Traffic goes from 5 to 5,000 requests per second. What breaks first?
-4. How would you release version 2 to 5% of the traffic?
-5. Why is there no endpoint that lists every score?
+## Senior engineer
 
-## What a good answer has
+1. **Two requests with the same key arrive at the same moment. Show in the code where one of them loses.**
+   A good answer points at the condition inside the write, not at the read before it, and names the test that forces the race.
+2. **Change `put_if_free` to read first and write later. Which test fails, and is it certain to fail on each run?**
+   A good answer separates the forced race from the test with threads, which can pass by luck.
+3. **Add a fifth input to the model. What do you have to change?**
+   A good answer finds `INPUTS` in `train.py`, sees that checks, contract and console follow from the model file, and remembers the new version.
+
+## Principal engineer
+
+4. **Traffic goes from 5 to 5,000 requests per second. What breaks first?**
+   A good answer separates laptop and cloud: SQLite has one writer; in AWS it checks the limits of API Gateway and KMS before DynamoDB, and it proposes a measurement.
+5. **The signing key must be replaced. How do you do it without breaking retries?**
+   A good answer keeps the old key for 90 days, tries both keys on a create, and says when the old one is deleted.
+6. **How would you release version 2 of the model to 5% of the traffic?**
+   A good answer chooses the group by client and key, so that a retry always meets the same model, and it names the measure that stops the release.
+7. **An attacker is a valid client and sends 10,000 variations of one person. What do they learn?**
+   A good answer sees that rounding is not enough and adds limits per person or per client.
+
+## Principal architect
+
+8. **A regulator asks why a customer was refused eight months ago. What can you answer with this design?**
+   A good answer says: nothing after day 90. It asks who decides the retention, and separates the audit need from the operational store.
+9. **Another team wants all scores for a dashboard. What do you offer?**
+   A good answer refuses a list route, asks for the purpose, and proposes a separate dataset with its own legal basis, owner and access rules.
+10. **Would you use this split into rules and adapters for a service with one database and no local version?**
+    A good answer can be "no", with the cost of the port and the event that would change the answer.
+
+## How to judge an answer
 
 | Level | Expect |
 |---|---|

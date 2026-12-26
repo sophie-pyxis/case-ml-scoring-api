@@ -1,6 +1,6 @@
 # 0004: Store the score, not the person
 
-**Status:** accepted | **Architect:** Sophie Pyxis
+**Status:** accepted; hash and score completed by [0007](0007-round-and-sign.md) | **Architect:** Sophie Pyxis
 
 ## Context
 
