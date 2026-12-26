@@ -1,0 +1,50 @@
+/* The same colours as the documentation page, named once. */
+:root { --bg: #0b0d0e; --panel: #14181b; --line: #2a3036; --ink: #f2f4f3; --soft: #b9c3ca; --mint: #6ee7b7; --amber: #fcd34d; --rose: #fda4af; }
+/* Padding stays inside the width, so nothing grows by surprise. */
+* { box-sizing: border-box; }
+/* Light text on dark needs a generous size and line height. */
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 Inter, "Segoe UI", Helvetica, Arial, sans-serif; }
+/* One centred column for title and content. */
+header, main { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+/* The title scales with the screen. */
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 2.5rem 0 .5rem; }
+/* The lead is softer than the title. */
+header p, .key { color: var(--soft); }
+/* Form and answer sit side by side, or below each other on a phone. */
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; padding: 1.5rem 0 4rem; }
+/* Both halves share one frame. */
+fieldset, .answer { min-width: 0; margin: 0 0 1.2rem; padding: 1.2rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; }
+/* Group names are small headings. */
+legend { padding: 0 .5rem; color: var(--mint); font-weight: 600; }
+/* Name and value of an input share a line, the slider takes the next one. */
+.field { display: grid; grid-template-columns: 1fr 7rem; gap: .3rem .8rem; align-items: center; margin-bottom: 1rem; }
+/* Sliders and radio buttons take the accent of the theme. */
+input { accent-color: var(--mint); }
+/* The slider needs the whole width to be precise. */
+.field input[type="range"] { grid-column: 1 / -1; width: 100%; }
+/* Buttons and number fields share one look. */
+button, input[type="number"] { min-width: 0; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid #5a6b78; border-radius: .6rem; padding: .5rem .9rem; }
+/* The pointer says that it can be pressed. */
+button { cursor: pointer; }
+/* The main action is the only filled button. */
+.main { background: var(--mint); color: #06281c; border-color: var(--mint); font-weight: 700; }
+/* Buttons wrap when there is no room. */
+.buttons, .clients { display: flex; flex-wrap: wrap; gap: .7rem; }
+/* The chosen client is marked by a thick border, not only by colour. */
+.clients label:has(:checked) { border: 2px solid var(--mint); }
+/* The whole label can be pressed. */
+.clients label { padding: .5rem .9rem; border: 2px solid var(--line); border-radius: .6rem; cursor: pointer; }
+/* A visible focus ring for keyboard users. */
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+/* The scale from 0 to 100% risk. */
+.meter { height: .9rem; border-radius: 1rem; background: linear-gradient(90deg, var(--mint), var(--amber), var(--rose)); position: relative; }
+/* The mark that shows the score on the scale. */
+.meter span { position: absolute; top: -.35rem; left: 0; width: .35rem; height: 1.6rem; margin-left: -.17rem; border-radius: .3rem; background: var(--ink); transition: left .6s ease-out; }
+/* Long keys and answers wrap instead of leaving the box. */
+pre, code { font: .95rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The raw answer has its own background. */
+pre { background: var(--bg); padding: 1rem; border-radius: .8rem; }
+/* The headings of the answer are smaller than the title. */
+h2 { font-size: 1.4rem; margin: .3rem 0 1rem; }
+/* People who ask for less motion see the mark jump. */
+@media (prefers-reduced-motion: reduce) { .meter span { transition: none; } }

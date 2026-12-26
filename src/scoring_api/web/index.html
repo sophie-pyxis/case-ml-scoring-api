@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- The console of the scoring API: a form, the last answer and a list of all requests.
+     Served by local_app.py; behaviour is in console.js and look is in console.css. -->
+<html lang="en-GB">
+<head>
+  <!-- The character set comes first, or accents could break. -->
+  <meta charset="utf-8">
+  <!-- Without this line a phone would show a tiny desktop page. -->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- The empty icon stops the browser from asking for /favicon.ico. -->
+  <link rel="icon" href="data:,">
+  <title>Scoring API console</title>
+  <link rel="stylesheet" href="console.css">
+  <!-- defer runs the script after the page exists. -->
+  <script src="console.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Ask for a risk score</h1>
+    <p>Made-up customers, a real API on this computer. Send the same request twice and see that only one score exists.</p>
+  </header>
+  <main>
+    <!-- The fields are built from /openapi.json, so they always match the model. -->
+    <form id="form">
+      <fieldset>
+        <legend>Who asks</legend>
+        <div class="clients" id="clients"></div>
+      </fieldset>
+      <fieldset>
+        <legend>The customer</legend>
+        <div id="fields"></div>
+      </fieldset>
+      <fieldset>
+        <legend>The decision</legend>
+        <p class="key">Idempotency key <code id="key"></code></p>
+        <div class="buttons">
+          <button type="submit" class="main">Send</button>
+          <button type="button" id="again">New decision</button>
+          <button type="button" id="read">Read</button>
+          <button type="button" id="erase">Erase</button>
+        </div>
+      </fieldset>
+    </form>
+    <!-- aria-live reads each new answer aloud. -->
+    <section class="answer" aria-live="polite">
+      <h2 id="headline">No request yet</h2>
+      <div class="meter" aria-hidden="true"><span id="needle"></span></div>
+      <ul id="reasons"></ul>
+      <pre id="raw" tabindex="0" aria-label="Raw answer"></pre>
+      <h2>What happened so far</h2>
+      <ol id="log" reversed></ol>
+    </section>
+  </main>
+</body>
+</html>
