@@ -1,38 +1,42 @@
 {
   "version": "1.0.0",
-  "intercept": -1.8290130458987661,
+  "intercept": -1.829013046,
   "features": [
     {
       "name": "income_monthly",
-      "mean": 4513.329076085334,
-      "scale": 2389.0645085139804,
-      "weight": -0.08960657966835088,
+      "mean": 4513.329076,
+      "scale": 2389.064509,
+      "weight": -0.08960657967,
       "minimum": 0,
-      "maximum": 1000000
+      "maximum": 1000000,
+      "reason": "Lower monthly income than the average customer"
     },
     {
       "name": "debt_ratio",
-      "mean": 0.3333969254053885,
-      "scale": 0.17751131006080734,
-      "weight": 0.41301832522897725,
+      "mean": 0.3333969254,
+      "scale": 0.1775113101,
+      "weight": 0.4130183252,
       "minimum": 0,
-      "maximum": 5
+      "maximum": 5,
+      "reason": "Higher debt compared with income than the average customer"
     },
     {
       "name": "months_as_customer",
-      "mean": 90.21833333333333,
-      "scale": 51.66785845399655,
-      "weight": -0.32745100243021175,
+      "mean": 90.21833333,
+      "scale": 51.66785845,
+      "weight": -0.3274510024,
       "minimum": 0,
-      "maximum": 1200
+      "maximum": 1200,
+      "reason": "Shorter history as a customer than the average"
     },
     {
       "name": "late_payments_12m",
-      "mean": 0.9521333333333334,
-      "scale": 0.9288570659088006,
-      "weight": 0.486976673903259,
+      "mean": 0.9521333333,
+      "scale": 0.9288570659,
+      "weight": 0.4869766739,
       "minimum": 0,
-      "maximum": 12
+      "maximum": 12,
+      "reason": "More late payments in the last 12 months than the average customer"
     }
   ],
   "metrics": {
