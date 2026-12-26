@@ -79,8 +79,8 @@ def _t(text: str) -> str:
 # The simulator is written once, in English, and translated text by text.
 def _markup(html: str) -> str:
     """Translate the visible texts and the labels of a piece of HTML."""
-    # Scripts and comments are not visible, so the first group keeps them whole.
-    parts = re.compile(r"(<script.*?</script>|<!--.*?-->)|>([^<]*[^<\s][^<]*)(?=<)", re.DOTALL)
+    # Scripts, styles and comments are not visible, so the first group keeps them whole.
+    parts = re.compile(r"(<script.*?</script>|<style.*?</style>|<!--.*?-->)|>([^<]*[^<\s][^<]*)(?=<)", re.DOTALL)
     # Line breaks in the source mean nothing in HTML, so they are not part of the sentence.
     html = parts.sub(lambda m: m[1] or ">" + _around(m[2]), html)
     # Labels for screen readers are texts too.
@@ -213,8 +213,9 @@ def render(page: Page) -> str:
     menu = "".join(f'<a href="#{name}">{_t(title)}</a>' for name, title, _ in sections)
     # All sections in one text.
     body = "".join(_section(*section) for section in sections)
+    # File names, not folders, because a page opened from the disk has no server to pick index.html.
     # The switch leads to the same page in the other language and says so in that language.
-    other = ("../", "en-GB", "English") if portuguese else ("pt/", "pt-BR", "Português")
+    other = ("../index.html", "en-GB", "English") if portuguese else ("pt/index.html", "pt-BR", "Português")
     # A plain link needs no script and works from the keyboard.
     switch = f'<a id="language" href="{other[0]}" hreflang="{other[1]}" lang="{other[1]}">{other[2]}</a>'
     # The words of the motion switch travel with the button, because page.js speaks no language.
