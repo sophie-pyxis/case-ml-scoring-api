@@ -9,45 +9,47 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <!-- The empty icon stops the browser from asking for /favicon.ico. -->
   <link rel="icon" href="data:,">
-  <title>Scoring API console</title>
+  <title data-pt="Console da API de escore">Scoring API console</title>
   <link rel="stylesheet" href="console.css">
   <!-- defer runs the script after the page exists. -->
   <script src="console.js" defer></script>
 </head>
 <body>
   <header>
-    <h1>Ask for a risk score</h1>
-    <p>Made-up customers, a real API on this computer. Send the same request twice and see that only one score exists.</p>
+    <!-- data-pt holds the Portuguese text; console.js swaps it when the button is pressed. -->
+    <button type="button" id="language" lang="pt-BR">Português</button>
+    <h1 data-pt="Peça um escore de risco">Ask for a risk score</h1>
+    <p data-pt="Clientes inventados, uma API de verdade neste computador. Envie o mesmo pedido duas vezes e veja que só existe um escore.">Made-up customers, a real API on this computer. Send the same request twice and see that only one score exists.</p>
   </header>
   <main>
     <!-- The fields are built from /openapi.json, so they always match the model. -->
     <form id="form">
       <fieldset>
-        <legend>Who asks</legend>
+        <legend data-pt="Quem pede">Who asks</legend>
         <div class="clients" id="clients"></div>
       </fieldset>
       <fieldset>
-        <legend>The customer</legend>
+        <legend data-pt="O cliente avaliado">The customer</legend>
         <div id="fields"></div>
       </fieldset>
       <fieldset>
-        <legend>The decision</legend>
-        <p class="key">Idempotency key <code id="key"></code></p>
+        <legend data-pt="A decisão">The decision</legend>
+        <p class="key"><span data-pt="Chave de idempotência">Idempotency key</span> <code id="key"></code></p>
         <div class="buttons">
-          <button type="submit" class="main">Send</button>
-          <button type="button" id="again">New decision</button>
-          <button type="button" id="read">Read</button>
-          <button type="button" id="erase">Erase</button>
+          <button type="submit" class="main" data-pt="Enviar">Send</button>
+          <button type="button" id="again" data-pt="Nova decisão">New decision</button>
+          <button type="button" id="read" data-pt="Ler">Read</button>
+          <button type="button" id="erase" data-pt="Apagar">Erase</button>
         </div>
       </fieldset>
     </form>
     <!-- aria-live reads each new answer aloud. -->
     <section class="answer" aria-live="polite">
-      <h2 id="headline">No request yet</h2>
+      <h2 id="headline" data-pt="Nenhum pedido ainda">No request yet</h2>
       <div class="meter" aria-hidden="true"><span id="needle"></span></div>
       <ul id="reasons"></ul>
       <pre id="raw" tabindex="0" aria-label="Raw answer"></pre>
-      <h2>What happened so far</h2>
+      <h2 data-pt="O que aconteceu até aqui">What happened so far</h2>
       <ol id="log" reversed></ol>
     </section>
   </main>

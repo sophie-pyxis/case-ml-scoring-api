@@ -6,6 +6,8 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 Inter, "Segoe UI", Helvetica, Arial, sans-serif; }
 /* One centred column for title and content. */
 header, main { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+/* The language button sits in the top right corner. */
+#language { float: right; margin-top: 1.2rem; }
 /* The title scales with the screen. */
 h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 2.5rem 0 .5rem; }
 /* The lead is softer than the title. */

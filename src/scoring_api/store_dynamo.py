@@ -11,7 +11,7 @@ What it returns: `Record` objects, or None when there is nothing.
 # DynamoDB refuses floats, so the score travels as a decimal number.
 from decimal import Decimal
 
-# TYPE_CHECKING is not used: the table arrives from outside, so boto3 is never imported here.
+# Any marks the values of boto3, a library that has no types of its own.
 from typing import Any
 
 # botocore raises this error when a condition fails; it is installed with boto3.
