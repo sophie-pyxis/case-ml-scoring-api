@@ -8,6 +8,8 @@ A small credit-risk API. It answers a retry with the first score, keeps little p
 
 > **Mentoring case study.** Inspired by hiring challenges I have taken and by processes I have run, in the banking sector. Rewritten from scratch with synthetic data and not affiliated with any company. I have 12+ years in data, including research, and have led and hired data teams.
 
+> **Why this repository was rebuilt.** It replaces an earlier version of mine. In 2026 I rebuilt the architecture, code, tests and documentation with the standards I learned in practice and now teach as a mentor. The result is a case to study, present and discuss.
+
 **[Open the interactive page](https://sophie-pyxis.github.io/case-ml-scoring-api/)**, in English and in Portuguese: every figure, a simulator, and the code explained line by line.
 
 ## In one minute

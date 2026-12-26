@@ -8,6 +8,8 @@ Uma API pequena de risco de crédito. Ela responde a uma repetição com o prime
 
 > **Estudo de caso para mentoria.** Inspirado em desafios de contratação que fiz e em processos que conduzi, no setor bancário. Reescrito do zero com dados sintéticos e sem vínculo com nenhuma empresa. Tenho mais de 12 anos em dados, incluindo pesquisa, e já liderei e contratei times de dados.
 
+> **Por que este repositório foi refeito.** Ele substitui uma versão anterior minha. Em 2026, refiz a arquitetura, o código, os testes e a documentação com os padrões que aprendi na prática e que hoje ensino em mentorias. O resultado é um case para estudar, apresentar e discutir.
+
 **[Abra a página interativa](https://sophie-pyxis.github.io/case-ml-scoring-api/pt/)**: todas as figuras, um simulador e o código explicado linha por linha.
 
 ## Em um minuto
