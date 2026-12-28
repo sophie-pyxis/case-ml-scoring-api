@@ -6,6 +6,13 @@
 
 A small credit-risk API. It answers a retry with the first score, keeps little personal data, and runs on your computer with one command.
 
+<!-- portfolio:top -->
+[![Interactive page](https://img.shields.io/badge/Interactive%20page-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/case-ml-scoring-api/)
+[![Em português](https://img.shields.io/badge/Em%20portugu%C3%AAs-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/case-ml-scoring-api/pt/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/case-ml-scoring-api/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=14181b)](https://github.com/sophie-pyxis/case-ml-scoring-api/actions/workflows/ci.yml)
+[![MIT licence](https://img.shields.io/badge/MIT%20licence-14181b?style=for-the-badge)](LICENSE)
+<!-- /portfolio:top -->
+
 > **Mentoring case study.** Inspired by hiring challenges I have taken and by processes I have run, in the banking sector. Rewritten from scratch with synthetic data and not affiliated with any company. I have 12+ years in data, including research, and have led and hired data teams.
 
 > **Why this repository was rebuilt.** It replaces an earlier version of mine. In 2026 I rebuilt the architecture, code, tests and documentation with the standards I learned in practice and now teach as a mentor. The result is a case to study, present and discuss.
@@ -112,6 +119,18 @@ Every line of code has an explanation, in English in the file and in both langua
 | [Decisions](docs/adr) | Context, options refused, and the sign that it is time to change |
 | [Mentoring guide](docs/mentoring.md) | Questions for senior engineers, principal engineers and principal architects |
 | [Sources](docs/references.md) | Papers, a thesis, standards and official documentation |
+
+<!-- portfolio:bottom -->
+## More from this portfolio
+
+<table><tr>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/case-promotion-experiment"><img src="https://raw.githubusercontent.com/sophie-pyxis/case-promotion-experiment/main/docs/img/hero.svg" width="100%" alt="Two market stalls at dusk; the busy one loses coins through a hole while a curtain hides the scales"></a><br><b><a href="https://github.com/sophie-pyxis/case-promotion-experiment">Which discount pays?</a></b></td>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/case-review-rating-nlp"><img src="https://raw.githubusercontent.com/sophie-pyxis/case-review-rating-nlp/main/docs/img/hero.svg" width="100%" alt="Paper lanterns rise from a night market into five constellations, from one star to five"></a><br><b><a href="https://github.com/sophie-pyxis/case-review-rating-nlp">Star rating from review text</a></b></td>
+<td width="33%" valign="top"><a href="https://github.com/sophie-pyxis/case-beverage-sales-lakehouse"><img src="https://raw.githubusercontent.com/sophie-pyxis/case-beverage-sales-lakehouse/main/docs/img/hero.svg" width="100%" alt="Bottles pass a lit gate and leave on three lanes beside a lake"></a><br><b><a href="https://github.com/sophie-pyxis/case-beverage-sales-lakehouse">Beverage sales lakehouse</a></b></td>
+</tr></table>
+
+[All projects](https://github.com/sophie-pyxis#featured-projects) · [Website](https://sophie-pyxis.github.io/) · [LinkedIn](https://www.linkedin.com/in/sophie-pyxis/) · [Articles](https://dev.to/sophie-pyxis)
+<!-- /portfolio:bottom -->
 
 ## Licence and credits
 
