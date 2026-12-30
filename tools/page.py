@@ -41,7 +41,7 @@ STYLE = Path(__file__).with_name("page.css")
 SCRIPT = Path(__file__).with_name("page.js")
 
 
-# The compass of the house: a circle, a needle and the horizon.
+# The mark of the house: a circle, a star and the horizon.
 MARK = (
     # Two rings, as on the plates.
     '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.6"/>'
