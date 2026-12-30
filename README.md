@@ -7,10 +7,12 @@
 A small credit-risk API. It answers a retry with the first score, keeps little personal data, and runs on your computer with one command.
 
 <!-- portfolio:top -->
-[![Interactive page](https://img.shields.io/badge/Interactive%20page-14181b?style=for-the-badge&logo=html5&logoColor=b8f5d0)](https://sophie-pyxis.github.io/case-ml-scoring-api/)
-[![Em português](https://img.shields.io/badge/Em%20portugu%C3%AAs-14181b?style=for-the-badge&logo=googletranslate&logoColor=8fd3ff)](https://sophie-pyxis.github.io/case-ml-scoring-api/pt/)
-[![Tests](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/case-ml-scoring-api/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=14181b)](https://github.com/sophie-pyxis/case-ml-scoring-api/actions/workflows/ci.yml)
-[![MIT licence](https://img.shields.io/badge/MIT%20licence-14181b?style=for-the-badge)](LICENSE)
+[![Interactive page](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/interactive-page.svg)](https://sophie-pyxis.github.io/case-ml-scoring-api/)
+[![Em português](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/em-portugues.svg)](https://sophie-pyxis.github.io/case-ml-scoring-api/pt/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/sophie-pyxis/case-ml-scoring-api/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=0b0a09)](https://github.com/sophie-pyxis/case-ml-scoring-api/actions/workflows/ci.yml)
+[![MIT licence](https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/mit-licence.svg)](LICENSE)
+
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
 <!-- /portfolio:top -->
 
 > **Mentoring case study.** Inspired by hiring challenges I have taken and by processes I have run, in the banking sector. Rewritten from scratch with synthetic data and not affiliated with any company. I have 12+ years in data, including research, and have led and hired data teams.
@@ -121,6 +123,8 @@ Every line of code has an explanation, in English in the file and in both langua
 | [Sources](docs/references.md) | Papers, a thesis, standards and official documentation |
 
 <!-- portfolio:bottom -->
+<img src="https://raw.githubusercontent.com/sophie-pyxis/sophie-pyxis/main/assets/house/divider.svg" width="100%" alt="">
+
 ## More from this portfolio
 
 <table><tr>

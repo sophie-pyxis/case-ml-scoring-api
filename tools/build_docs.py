@@ -56,7 +56,7 @@ def hero() -> Figure:
         # The sky goes from violet to the page colour.
         '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241542"/>'
         # The horizon is a deep green.
-        '<stop offset=".7" stop-color="#0f2b2a"/><stop offset="1" stop-color="#0b0d0e"/></linearGradient>'
+        '<stop offset=".7" stop-color="#0f2b2a"/><stop offset="1" stop-color="#0b0a09"/></linearGradient>'
         # The dial goes from safe to risky, from left to right.
         '<linearGradient id="risk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7b7"/>'
         # Yellow in the middle, rose at the end.
@@ -105,7 +105,7 @@ def hero() -> Figure:
         # The marks sit inside the rim.
         line = f'x1="{452 + dx * 92:.1f}" y1="{214 + dy * 92:.1f}" x2="{452 + dx * 80:.1f}" y2="{214 + dy * 80:.1f}"'
         # Soft colour, because the needle is the subject.
-        figure.raw(f'<line {line} stroke="#b9c3ca" stroke-width="2"/>')
+        figure.raw(f'<line {line} stroke="#d3c8bf" stroke-width="2"/>')
     # The needle swings a little for ever, as a real dial does.
     figure.raw(
         # The group turns around the centre of the dial.
@@ -113,7 +113,7 @@ def hero() -> Figure:
         # It rests near 19 per cent and trembles around it.
         'values="-56 452 214;-48 452 214;-58 452 214;-56 452 214" repeatCount="indefinite"/>'
         # A thin triangle with its base at the centre.
-        '<path d="M447 214L452 138L457 214Z" fill="#f2f4f3"/></g>'
+        '<path d="M447 214L452 138L457 214Z" fill="#faf6f1"/></g>'
         # The hub hides the base of the needle.
         '<circle cx="452" cy="214" r="13" fill="#6ee7b7"/><circle cx="452" cy="214" r="5" fill="#0e1417"/>'
     )
@@ -336,7 +336,7 @@ def leak() -> Figure:
     # The price of the protection.
     price = f"The price: AUC falls from {MODEL['auc_exact']:.4f} to {MODEL['auc_served']:.4f}."
     # Under the bars, because it is the second thought.
-    figure.text(20, 146, price, 14.5, "#b9c3ca")
+    figure.text(20, 146, price, 14.5, "#d3c8bf")
     # Ready to be checked.
     return figure
 
@@ -374,7 +374,7 @@ def defects() -> Figure:
     # One line of 40 units per row.
     figure = Figure("defects", title, "Before and after", how, alt, height=44 + 40 * len(rows))
     # Column titles, in the colours of the columns.
-    for x, name, colour in ((20, "What we tried", "#b9c3ca"), (300, "Version 1", "#f87171"), (530, "Now", "#6ee7b7")):
+    for x, name, colour in ((20, "What we tried", "#d3c8bf"), (300, "Version 1", "#f87171"), (530, "Now", "#6ee7b7")):
         # Small and bold, above the first row.
         figure.text(x, 22, name, 14, colour, bold=True)
     # One row per fault.
@@ -382,7 +382,7 @@ def defects() -> Figure:
         # Baseline of this row.
         y = 60 + 40 * index
         # A plate per row guides the eye from left to right.
-        plate = f'<rect x="12" y="{y - 24}" width="736" height="35" rx="9" fill="#14181b"/>'
+        plate = f'<rect x="12" y="{y - 24}" width="736" height="35" rx="9" fill="#1a1714"/>'
         # Behind the words.
         figure.raw(plate, behind=True)
         # A dot runs along the row from old to new.

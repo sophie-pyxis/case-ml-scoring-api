@@ -1,5 +1,5 @@
 /* The same colours as the documentation page, named once. */
-:root { --bg: #0b0d0e; --panel: #14181b; --line: #2a3036; --ink: #f2f4f3; --soft: #b9c3ca; --mint: #6ee7b7; --amber: #fcd34d; --rose: #fda4af; }
+:root { --bg: #0b0a09; --panel: #1a1714; --line: #3a302a; --ink: #faf6f1; --soft: #d3c8bf; --mint: #6ee7b7; --amber: #fcd34d; --rose: #fda4af; }
 /* Padding stays inside the width, so nothing grows by surprise. */
 * { box-sizing: border-box; }
 /* Light text on dark needs a generous size and line height. */
@@ -50,3 +50,32 @@ pre { background: var(--bg); padding: 1rem; border-radius: .8rem; }
 h2 { font-size: 1.4rem; margin: .3rem 0 1rem; }
 /* People who ask for less motion see the mark jump. */
 @media (prefers-reduced-motion: reduce) { .meter span { transition: none; } }
+
+/* The house style of Sophie Pyxis, the same as on the documentation page: these rules come last, so they win. */
+/* Titles use the serif of the house where it is installed, and Georgia elsewhere: the page may load only its own files. */
+/* Two faint copper lights at the top keep the dark ground warm. */
+body { background: radial-gradient(68rem 38rem at 84% -8rem, rgb(249 115 22 / .1), transparent 60%), radial-gradient(56rem 32rem at -12% 9rem, rgb(194 65 12 / .12), transparent 58%), var(--bg); background-repeat: no-repeat; }
+/* The big letters fade from paper to copper. */
+h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; letter-spacing: -.015em; font-variant-numeric: lining-nums; padding-bottom: .08em; background: linear-gradient(180deg, #fff7ed, #fcc093 62%, #ee7a35 104%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* The serif is smaller to the eye, so the title grows a little. */
+h1 { font-size: clamp(2.4rem, 1.6rem + 3vw, 3.6rem); }
+/* Titles inside the page follow the same step. */
+h2 { font-size: 1.7rem; }
+/* Names of groups are copper, like the labels of a plate. */
+legend { color: #fdba74; }
+/* Boxes have a copper hairline and a little light at the top. */
+fieldset, .answer { border-color: rgb(249 115 22 / .22); border-radius: 10px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .05); }
+/* Links are copper, told apart by the underline too. */
+a { color: #fdba74; }
+/* Buttons have a copper hairline and are high enough for a thumb. */
+button { background: #14110e; border-color: rgb(249 115 22 / .45); border-radius: 4px; min-height: 44px; transition: background .2s; }
+/* A light answer to the pointer. */
+button:hover { background: #2a1d14; }
+/* The main action is the only filled button. */
+button.main { background: #c2410c; border-color: #c2410c; color: #fff; }
+/* It gets darker under the pointer, so the letters keep their contrast. */
+button.main:hover { background: #9a330a; }
+/* The focus ring has the colour of the house. */
+:focus-visible { outline: 2px solid #fdba74; }
+/* Readers who ask for less motion get no transition on buttons. */
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
