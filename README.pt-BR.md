@@ -117,7 +117,7 @@ Toda linha de código tem uma explicação, em inglês no arquivo e nas duas lí
 |---|---|
 | [Arquitetura](docs/pt-BR/architecture.md) | Visões por leitor, atributos de qualidade com evidência e o caminho até uma nuvem real |
 | [Decisões](docs/pt-BR/adr) | Contexto, opções recusadas e o sinal de que é hora de mudar |
-| [Guia de mentoria](docs/pt-BR/mentoring.md) | Perguntas para senior engineers, principal engineers e principal architects |
+| [Guia de mentoria](docs/pt-BR/mentoring.md) | Perguntas para senior engineers, principal engineers e principal architects, e as mesmas ideias em outros repositórios |
 | [Fontes](docs/pt-BR/references.md) | Artigos, uma tese, normas e documentação oficial |
 
 <!-- portfolio:bottom -->

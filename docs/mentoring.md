@@ -40,3 +40,20 @@ Read the README and run `make up`. Answer alone, then compare with the decision 
 | Senior engineer | A correct solution, its tests and its failure modes |
 | Principal engineer | The option refused, what breaks at ten times the volume, and the cost |
 | Principal architect | Who owns the decision, when to revisit it, and what it forces on other teams |
+
+## The same idea in other repositories
+
+Read the two decisions side by side. The idea is the same, and the reasons are not.
+
+| Idea | Here | There |
+|---|---|---|
+| A retry has one effect | [0006](adr/0006-keys-belong-to-a-client.md) | [Azure references: the order is charged once](https://github.com/sophie-pyxis/azure-architecture-reference/blob/main/docs/adr/0005-outbox-key-and-delivery-limit.md) |
+| Rules know no database and no cloud | [0005](adr/0005-rules-apart-from-adapters.md) | [Azure references: two ports and local emulators](https://github.com/sophie-pyxis/azure-architecture-reference/blob/main/docs/adr/0002-ports-and-local-emulators.md) |
+| A person can contest the machine | [0008](adr/0008-reasons-with-every-score.md) | [Star rating: texts in doubt go to a person](https://github.com/sophie-pyxis/case-review-rating-nlp/blob/main/docs/adr/0008-abstain-when-in-doubt.md) |
+| Data that is not kept cannot leak | [0004](adr/0004-little-personal-data.md) | [SOPA: collect the least data](https://github.com/sophie-pyxis/sopa-ontology-graph/blob/main/charter/principles/P4-least-data.md) |
+
+**Compare.** This case keeps the key for 90 days and the Azure lab sends one to the payment provider. What decides how long a key must live?
+
+Which level would each decision have in your company, and who would approve it? The [decision guide](https://github.com/sophie-pyxis/adr_hub/blob/main/docs/decision-guide.md) of ADR Hub helps you to answer.
+
+The free course [Sopa Architecture Formation](https://sophie-pyxis.github.io/sopa-architecture-formation/#casos) lists the lessons that use this repository.

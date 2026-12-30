@@ -40,3 +40,20 @@ Leia o README e rode `make up`. Responda sem ajuda e depois compare com os regis
 | Senior engineer | Uma solução correta, seus testes e seus modos de falha |
 | Principal engineer | A opção recusada, o que quebra com dez vezes o volume e o custo |
 | Principal architect | Quem responde pela decisão, quando revê-la e o que ela impõe a outros times |
+
+## A mesma ideia em outros repositórios
+
+Leia as duas decisões lado a lado. A ideia é a mesma, e os motivos não.
+
+| Ideia | Aqui | Lá |
+|---|---|---|
+| Repetir tem um só efeito | [0006](adr/0006-keys-belong-to-a-client.md) | [Referências Azure: o pedido é cobrado uma vez](https://github.com/sophie-pyxis/azure-architecture-reference/blob/main/docs/pt-BR/adr/0005-outbox-key-and-delivery-limit.md) |
+| A regra não conhece banco nem nuvem | [0005](adr/0005-rules-apart-from-adapters.md) | [Referências Azure: duas portas e emuladores locais](https://github.com/sophie-pyxis/azure-architecture-reference/blob/main/docs/pt-BR/adr/0002-ports-and-local-emulators.md) |
+| Uma pessoa pode contestar a máquina | [0008](adr/0008-reasons-with-every-score.md) | [Estrelas da avaliação: textos em dúvida vão para uma pessoa](https://github.com/sophie-pyxis/case-review-rating-nlp/blob/main/docs/pt-BR/adr/0008-abstain-when-in-doubt.md) |
+| Dado que não é guardado não vaza | [0004](adr/0004-little-personal-data.md) | [SOPA: colete o mínimo de dados](https://github.com/sophie-pyxis/sopa-ontology-graph/blob/main/docs/pt/charter.md#p4-colete-o-mínimo-de-dados-que-responde-à-pergunta) |
+
+**Compare.** Este caso guarda a chave por 90 dias, e o laboratório da Azure envia uma para quem processa o pagamento. O que decide por quanto tempo uma chave precisa viver?
+
+Que nível cada decisão teria na sua empresa, e quem aprovaria? O [guia de decisão](https://github.com/sophie-pyxis/adr_hub/blob/main/docs/pt-BR/decision-guide.md) do ADR Hub ajuda a responder.
+
+O curso gratuito [Sopa Architecture Formation](https://sophie-pyxis.github.io/sopa-architecture-formation/pt/#casos) mostra as aulas que usam este repositório.

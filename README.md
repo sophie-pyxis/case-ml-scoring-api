@@ -117,7 +117,7 @@ Every line of code has an explanation, in English in the file and in both langua
 |---|---|
 | [Architecture](docs/architecture.md) | Views by reader, quality attributes with evidence, and the path to a real cloud |
 | [Decisions](docs/adr) | Context, options refused, and the sign that it is time to change |
-| [Mentoring guide](docs/mentoring.md) | Questions for senior engineers, principal engineers and principal architects |
+| [Mentoring guide](docs/mentoring.md) | Questions for senior engineers, principal engineers and principal architects, and the same ideas in other repositories |
 | [Sources](docs/references.md) | Papers, a thesis, standards and official documentation |
 
 <!-- portfolio:bottom -->
