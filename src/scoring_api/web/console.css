@@ -53,6 +53,8 @@ h2 { font-size: 1.4rem; margin: .3rem 0 1rem; }
 
 /* The house style of Sophie Pyxis, the same as on the documentation page: these rules come last, so they win. */
 /* Titles use the serif of the house where it is installed, and Georgia elsewhere: the page may load only its own files. */
+/* The ground is as high as the window, so the lights at the top have no edge. */
+html { min-height: 100%; }
 /* Two faint copper lights at the top keep the dark ground warm. */
 body { background: radial-gradient(68rem 38rem at 84% -8rem, rgb(249 115 22 / .1), transparent 60%), radial-gradient(56rem 32rem at -12% 9rem, rgb(194 65 12 / .12), transparent 58%), var(--bg); background-repeat: no-repeat; }
 /* The big letters fade from paper to copper. */
